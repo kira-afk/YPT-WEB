@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YPT Web — Study Timer &amp; Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ypt: {
+              bg: '#0c0e0d',
+              card: '#131715',
+              elevated: '#191e1b',
+              orange: '#f97316',
+              amber: '#f59e0b',
+              teal: '#2dd4bf',
+              tealBg: '#0f1f1c',
+              text: '#f4f4f5',
+              secondary: '#a1a1aa',
+              muted: '#71717a',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --subject-color: #f97316;
+      --subject-rgb: 249, 115, 22;
+      --cursor-rgb: 249, 115, 22;
+      --timer-font: 'DM Sans', 'Inter', system-ui, sans-serif;
+      --ypt-bg: #0c0e0d;
+      --ypt-card: #131715;
+      --ypt-elevated: #191e1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--ypt-bg);
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums-clean {
+      font-family: var(--timer-font);
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1;
+      letter-spacing: -0.025em;
+    }
+
+    body.no-cursor #customCursor { display: none !important; }
+    body.no-canvas #bgCanvas { opacity: 0; }
+    body.reduce-motion *,
+    body.reduce-motion *::before,
+    body.reduce-motion *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+
+    /* Matte Card Surface with Tactile Hardware Depth (no glassmorphism) */
+    .card-surface {
+      background: linear-gradient(180deg, #151a17 0%, #101412 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 14px 32px -12px rgba(0, 0, 0, 0.8),
+        0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Recessed Well Depth for stat tiles & inputs */
+    .depth-well {
+      background-color: #0b0e0c;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Raised Tactile Button Depth */
+    .depth-btn {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 4px 10px -2px rgba(0, 0, 0, 0.55);
+    }
+    .depth-btn:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+    }/* Tactile Calendar Day Cells (matches Start/Reset/Finish depth) */
+    .cal-day-cell {
+      background: linear-gradient(180deg, #171c19 0%, #101412 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 3px 8px -2px rgba(0, 0, 0, 0.6);
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .cal-day-cell:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 6px 14px -4px rgba(0, 0, 0, 0.75);
+    }
+    .cal-day-cell:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+    }
+    .cal-day-cell.is-today {
+      background: linear-gradient(180deg, rgba(249, 115, 22, 0.22) 0%, rgba(249, 115, 22, 0.08) 100%);
+      border: 1.5px solid #f97316;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 200, 150, 0.25),
+        0 0 14px rgba(249, 115, 22, 0.26);
+    }
+    .cal-day-cell.is-selected {
+      outline: 2px solid #f4f4f5;
+      outline-offset: 1px;
+    }
+
+    /* 3D Flip Clock Container (Focus Front <-> Break Back) */
+    .clock-flip-scene {
+      perspective: 900px;
+      width: 100%;
+    }
+    .clock-flip-card {
+      position: relative;
+      width: 100%;
+      height: 112px;
+      transform-style: preserve-3d;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .clock-flip-card.is-break {
+      transform: rotateX(180deg);
+    }
+    .clock-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 14px 18px;
+    }
+    .clock-face-focus {
+      background: linear-gradient(180deg, #161b18 0%, #0f1311 100%);
+      border: 1px solid rgba(var(--subject-rgb), 0.32);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 10px 24px -10px rgba(0, 0, 0, 0.8);
+    }
+    .clock-face-break {
+      transform: rotateX(180deg);
+      background: linear-gradient(180deg, #1c1814 0%, #13110e 100%);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(251, 191, 36, 0.12),
+        0 10px 24px -10px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Dark native dropdowns — crisp & readable on Windows/Chrome */
+    html { color-scheme: dark; }
+    select {
+      color-scheme: dark;
+      background-color: #141917;
+      color: #f4f4f5;
+    }
+    select option {
+      background-color: #131715;
+      color: #f4f4f5;
+    }
+
+    /* Compact Zen-style hover-expanding icon-to-pill buttons for Dashboard headers */
+    .dash-icon-pill {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 9px;
+      border-radius: 10px;
+      background-color: #171c19;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #d4d4d8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: border-radius 0.36s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  padding 0.36s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  background-color 0.24s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  border-color 0.24s ease,
+                  color 0.2s ease,
+                  transform 0.28s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  box-shadow 0.28s ease;
+    }
+    .dash-icon-pill .zen-pill-label-wrap {
+      display: inline-grid;
+      grid-template-columns: 0fr;
+      margin-left: 0;
+      opacity: 0;
+      transition: grid-template-columns 0.36s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  margin-left 0.36s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  opacity 0.16s ease;
+    }
+    .dash-icon-pill:hover {
+      border-radius: 9999px;
+      padding: 0 13px;
+      background-color: var(--subject-color, #f97316);
+      border-color: var(--subject-color, #f97316);
+      color: #0c0e0d;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(var(--subject-rgb), 0.3);
+    }
+    .dash-icon-pill:active { transform: translateY(0) scale(0.97); }
+    .dash-icon-pill:hover .zen-pill-label-wrap {
+      grid-template-columns: 1fr;
+      margin-left: 6px;
+      opacity: 1;
+      transition: grid-template-columns 0.36s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  margin-left 0.36s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  opacity 0.22s ease 0.05s;
+    }
+
+    .subject-card {
+      background: linear-gradient(180deg, #161b18 0%, #111513 100%);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 16px -6px rgba(0, 0, 0, 0.65);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .subject-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 24px -8px rgba(0, 0, 0, 0.8);
+    }
+    .subject-card.is-studying {
+      border-color: rgba(var(--card-rgb, 249, 115, 22), 0.55);
+      background-color: #171d1a;
+    }
+
+    /* Custom Dark Rounded Checkboxes */
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      border-radius: 6px;
+      background-color: #0e1210;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .custom-check:hover { border-color: var(--subject-color, #f97316); }
+    .custom-check::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      transform: scale(0);
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+      background-color: #0c0e0d;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+    .custom-check:checked {
+      background-color: var(--subject-color, #f97316);
+      border-color: var(--subject-color, #f97316);
+    }
+    .custom-check:checked::before { transform: scale(1); }
+
+    /* Small Always-On-Top Dashed Cursor Ring */
+    #customCursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      border: 1.5px dashed rgba(var(--cursor-rgb), 0.85);
+      background-color: transparent;
+      pointer-events: none;
+      z-index: 999999;
+      transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+      transition: width 0.24s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  height 0.24s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  border-color 0.25s ease,
+                  border-style 0.15s ease,
+                  background-color 0.25s ease,
+                  opacity 0.2s ease;
+      opacity: 0;
+      will-change: transform, width, height;
+    }
+    #customCursor.is-visible { opacity: 1; }
+    #customCursor.is-hovering {
+      width: 34px;
+      height: 34px;
+      border-style: solid;
+      border-color: rgba(var(--cursor-rgb), 0.95);
+      background-color: rgba(var(--cursor-rgb), 0.12);
+    }
+    #customCursor.is-pressed {
+      width: 16px;
+      height: 16px;
+      border-style: solid;
+      border-color: rgba(var(--cursor-rgb), 1);
+      background-color: rgba(var(--cursor-rgb), 0.24);
+    }
+    @media (hover: none), (pointer: coarse) {
+      #customCursor { display: none !important; }
+    }
+
+    /* Ambient Background Canvas */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    /* Equalizer Bars for Study Audio */
+    @keyframes eq-bounce {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .eq-bars span {
+      width: 2px;
+      background: var(--subject-color, #f97316);
+      border-radius: 1px;
+      animation: eq-bounce 0.8s ease-in-out infinite;
+    }
+    .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Daily Ledger 10-minute slots (proportional fill) */
+    .tl-slot {
+      position: relative;
+      height: 13px;
+      border-radius: 3px;
+      background-color: rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .tl-slot-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+    .tl-slot:hover { transform: scale(1.22); z-index: 2; }
+    .tl-slot.is-now { outline: 1px solid rgba(255, 255, 255, 0.7); outline-offset: 0; }
+
+    /* Smooth Zen Overlay shell (untouched v1.1 sanctuary) */
+    .zen-overlay-shell {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(0.985);
+      transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+                  visibility 0s linear 0.32s;
+      will-change: opacity, transform;
+    }
+    .zen-overlay-shell.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: scale(1);
+      transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+                  visibility 0s linear 0s;
+    }
+
+    .mini-sw-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+      width: 100%;
+      max-width: 28rem;
+      pointer-events: none;
+      transition: grid-template-rows 0.38s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  opacity 0.24s ease,
+                  transform 0.38s cubic-bezier(0.2, 0.9, 0.2, 1);
+    }
+    .mini-sw-collapse.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .mini-sw-collapse-inner { overflow: hidden; }
+
+    .zen-pill {
+      transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  border-color 0.22s ease,
+                  box-shadow 0.26s ease,
+                  background-color 0.26s ease,
+                  color 0.22s ease;
+    }
+    .zen-pill:hover {
+      transform: translateY(-1px) scale(1.045);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.72);
+    }
+    .zen-pill:active { transform: scale(0.985); }
+
+    .zen-icon-pill {
+      height: 44px;
+      min-width: 44px;
+      padding: 0 12px;
+      border-radius: 14px;
+      background-color: #161b18;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #d4d4d8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: border-radius 0.42s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  padding 0.42s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  background-color 0.28s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  border-color 0.28s ease,
+                  color 0.22s ease,
+                  transform 0.34s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  box-shadow 0.32s ease;
+    }
+    .zen-pill-label-wrap {
+      display: inline-grid;
+      grid-template-columns: 0fr;
+      margin-left: 0;
+      opacity: 0;
+      transition: grid-template-columns 0.42s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  margin-left 0.42s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  opacity 0.18s ease;
+    }
+    .zen-pill-label-inner {
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+    }
+    .zen-icon-pill:hover,
+    .zen-menu-wrap:hover > .zen-icon-pill,
+    .zen-icon-pill.is-toggled {
+      border-radius: 9999px;
+      padding: 0 16px;
+      background-color: var(--subject-color, #f97316);
+      border-color: var(--subject-color, #f97316);
+      color: #0c0e0d;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(var(--subject-rgb), 0.32);
+    }
+    .zen-icon-pill:hover .zen-pill-label-wrap,
+    .zen-menu-wrap:hover > .zen-icon-pill .zen-pill-label-wrap,
+    .zen-icon-pill.is-toggled .zen-pill-label-wrap {
+      grid-template-columns: 1fr;
+      margin-left: 8px;
+      opacity: 1;
+      transition: grid-template-columns 0.42s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  margin-left 0.42s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  opacity 0.24s ease 0.06s;
+    }
+
+    /* Material 3 Expressive Stacked Menu */
+    .m3-stack { display: flex; flex-direction: column; gap: 3px; }
+    .m3-item {
+      border-radius: 7px;
+      background-color: #131715;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: border-radius 0.32s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  background-color 0.2s ease,
+                  border-color 0.22s ease,
+                  transform 0.28s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  opacity 0.24s ease;
+    }
+    .m3-stack > .m3-item:first-child { border-top-left-radius: 14px; border-top-right-radius: 14px; }
+    .m3-stack > .m3-item:last-child { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
+    .m3-stack > .m3-item:only-child { border-radius: 14px; }
+    .m3-item:hover {
+      border-radius: 9999px !important;
+      background-color: #1c221f;
+      border-color: var(--subject-color, #f97316);
+      transform: scale(1.015);
+    }
+
+    .zen-menu-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: center; z-index: 1; }
+    .zen-menu-wrap:hover { z-index: 50; }
+    .zen-menu-popup {
+      position: absolute;
+      bottom: calc(100% + 12px);
+      left: 50%;
+      transform: translateX(-50%) translateY(10px) scale(0.95);
+      transform-origin: bottom center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      min-width: 228px;
+      padding: 8px;
+      border-radius: 22px;
+      background-color: rgba(16, 20, 18, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 22px 48px -10px rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 40;
+      transition: opacity 0.2s cubic-bezier(0.2, 0.9, 0.2, 1),
+                  transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+                  visibility 0s linear 0.2s;
+    }
+    .zen-menu-popup::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 16px; }
+    .zen-menu-wrap:hover .zen-menu-popup {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0) scale(1);
+      transition: opacity 0.24s ease, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
+    }
+
+    /* Tactile Toggle Switch */
+    .ypt-switch {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 40px;
+      height: 22px;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.24s ease, border-color 0.24s ease;
+    }
+    .ypt-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #d4d4d8;
+      transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.2, 1), background-color 0.22s ease;
+    }
+    .ypt-switch:checked { background-color: var(--subject-color, #f97316); border-color: var(--subject-color, #f97316); }
+    .ypt-switch:checked::after { transform: translateX(18px); background-color: #0c0e0d; }
+
+    /* Splash Animations */
+    @keyframes splash-clover-in {
+      0% { transform: scale(0.5) rotate(-52deg); opacity: 0; }
+      55% { transform: scale(1.07) rotate(6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes splash-echo-1 {
+      0% { transform: scale(0.48) rotate(-72deg); opacity: 0; }
+      65% { transform: scale(1.04) rotate(-8deg); opacity: 0.36; }
+      100% { transform: scale(1) rotate(-14deg); opacity: 0.24; }
+    }
+    @keyframes splash-echo-2 {
+      0% { transform: scale(0.46) rotate(-92deg); opacity: 0; }
+      70% { transform: scale(1.02) rotate(-20deg); opacity: 0.18; }
+      100% { transform: scale(1) rotate(-28deg); opacity: 0.12; }
+    }
+    @keyframes splash-progress { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+    @keyframes zen-breathe {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.22; }
+      50% { transform: translate(-50%, -50%) scale(1.16); opacity: 0.36; }
+    }
+    @keyframes pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    @keyframes stagger-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .splash-clover-main { animation: splash-clover-in 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .splash-clover-echo1 { animation: splash-echo-1 0.98s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .splash-clover-echo2 { animation: splash-echo-2 1.04s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .splash-bar-fill { transform-origin: left center; animation: splash-progress 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .zen-ambient-orb { animation: zen-breathe 6.5s ease-in-out infinite; }
+    .pulse-dot { animation: pulse-soft 1.8s ease-in-out infinite; }
+    .reveal-stage { opacity: 0; animation: stagger-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .ring-arc { transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease; }
+
+    /* Enhanced Today's Progress Bar */
+    .progress-track {
+      position: relative;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #0b0e0c;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      padding: 1.5px;
+    }
+    .progress-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-evenly;
+    }
+    .progress-ticks span {
+      width: 1px;
+      height: 100%;
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+    .progress-fill {
+      position: relative;
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(var(--subject-rgb), 0.78) 0%, var(--subject-color, #f97316) 100%);
+      box-shadow: 0 0 10px rgba(var(--subject-rgb), 0.35);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+
+    /* Enhanced Sound Level Slider (Dashboard & Zen Mode) */
+    input[type="range"].ypt-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].ypt-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #f4f4f5;
+      border: 2.5px solid var(--subject-color, #f97316);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(var(--subject-rgb), 0.18);
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.2, 1), box-shadow 0.16s ease;
+    }
+    input[type="range"].ypt-slider:hover::-webkit-slider-thumb {
+      transform: scale(1.16);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.7), 0 0 0 4px rgba(var(--subject-rgb), 0.24);
+    }
+    input[type="range"].ypt-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #f4f4f5;
+      border: 2.5px solid var(--subject-color, #f97316);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
+  </style>
+</head>
+<body class="selection:bg-orange-500/30 selection:text-orange-100">
+
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div id="customCursor" aria-hidden="true"></div>
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[120] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Animated Splash / Loading Screen -->
+  <div id="splashScreen" class="fixed inset-0 z-[200] bg-[#0c0e0d] flex flex-col items-center justify-center gap-5 transition-opacity duration-500">
+    <div id="splashLogoWrap" class="relative flex items-center justify-center w-36 h-36">
+      <div class="absolute inset-0 rounded-full blur-2xl opacity-40" style="background: radial-gradient(circle, #f97316 0%, transparent 68%);"></div>
+      <svg class="splash-clover-echo2 absolute w-24 h-24 text-ypt-orange" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+        <path class="clover-path" d="M50 6 A44 44 0 1 1 49.99 6 Z"></path>
+      </svg>
+      <svg class="splash-clover-echo1 absolute w-24 h-24 text-ypt-orange" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+        <path class="clover-path" d="M50 6 A44 44 0 1 1 49.99 6 Z"></path>
+      </svg>
+      <svg class="splash-clover-main relative w-24 h-24 drop-shadow-[0_14px_30px_rgba(249,115,22,0.38)]" viewBox="0 0 100 100" fill="none" aria-label="YPT Web Logo">
+        <defs>
+          <linearGradient id="cloverGradSplash" x1="16" y1="10" x2="84" y2="92" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fb923c" />
+            <stop offset="55%" stop-color="#f97316" />
+            <stop offset="100%" stop-color="#ea580c" />
+          </linearGradient>
+        </defs>
+        <path class="clover-path" d="M50 6 A44 44 0 1 1 49.99 6 Z" fill="url(#cloverGradSplash)"></path>
+        <path d="M65.2 34.8 A21.5 21.5 0 1 1 50 28.5" stroke="#0c0e0d" stroke-width="6.6" stroke-linecap="round" fill="none" />
+        <path d="M50 50 L58.5 39.5" stroke="#0c0e0d" stroke-width="5.2" stroke-linecap="round" />
+        <circle cx="50" cy="50" r="4.5" fill="#0c0e0d" />
+      </svg>
+    </div>
+    <div class="text-center">
+      <div id="splashBrandTitle" class="font-display text-2xl font-extrabold tracking-tight text-ypt-text">YPT Web</div>
+      <div class="text-xs text-ypt-muted mt-1 tracking-wide">Warming up your focus space…</div>
+    </div>
+    <div class="w-40 h-1 rounded-full bg-white/10 overflow-hidden mt-1">
+      <div id="splashProgressBar" class="splash-bar-fill h-full rounded-full bg-ypt-orange"></div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col min-h-screen gap-6">
+
+<!-- 1. COMPACT FLOATING HEADER (no full-width box) -->
+    <header class="reveal-stage flex items-center justify-between gap-4 relative z-30" style="animation-delay: 0.05s;">
+<!-- Left: Minimal Logo + Brand Pill -->
+      <div class="card-surface rounded-full pl-1.5 pr-4 py-1.5 flex items-center gap-2.5 min-w-0">
+        <button id="logoReplayBtn" title="Replay intro animation" class="w-8 h-8 rounded-full bg-[#141816] border border-white/[0.08] hover:border-ypt-orange/60 flex items-center justify-center shrink-0 transition hover:scale-105 active:scale-95 cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="cloverGradNav" x1="16" y1="10" x2="84" y2="92" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fb923c" />
+                <stop offset="100%" stop-color="#ea580c" />
+              </linearGradient>
+            </defs>
+            <path class="clover-path" d="M50 6 A44 44 0 1 1 49.99 6 Z" fill="url(#cloverGradNav)"></path>
+            <path d="M65.2 34.8 A21.5 21.5 0 1 1 50 28.5" stroke="#0c0e0d" stroke-width="7.2" stroke-linecap="round" fill="none" />
+            <path d="M50 50 L58.5 39.5" stroke="#0c0e0d" stroke-width="5.6" stroke-linecap="round" />
+            <circle cx="50" cy="50" r="4.8" fill="#0c0e0d" />
+          </svg>
+        </button>
+
+       <div class="flex items-center gap-2.5 min-w-0">
+          <span id="headerUserName" class="font-display text-sm font-bold tracking-tight text-ypt-text truncate">Student</span>
+          <span id="headerBrandBadge" class="px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.07] text-[10px] font-semibold tracking-wide text-ypt-muted whitespace-nowrap hidden sm:inline-block">YPT Web</span>
+          <span id="headerUserMeta" class="hidden"></span>
+        </div>
+      </div>
+      <!-- Right: Compact Floating Action Pill -->
+      <div class="card-surface rounded-full p-1.5 flex items-center gap-1.5 shrink-0">
+        <!-- Focus Mode -->
+        <button id="openZenTopBtn" type="button" title="Focus Mode (Z)" class="dash-icon-pill">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
+          </svg>
+          <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Focus Mode</span></span>
+        </button>
+
+        <!-- Study Music Dropdown -->
+        <div class="relative">
+          <button id="ambientBtn" type="button" title="Study Music" class="dash-icon-pill">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+            <span id="audioIndicatorDot" class="hidden absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-ypt-orange ring-2 ring-[#171c19]"></span>
+            <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Music</span></span>
+          </button>
+
+          <div id="ambientPopover" class="hidden absolute right-0 mt-3 w-72 rounded-2xl bg-[#121614] border border-white/10 shadow-2xl p-3.5 z-50">
+            <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-white/[0.08]">
+              <div class="flex items-center gap-2 min-w-0">
+                <div id="audioEqBars" class="eq-bars hidden"><span></span><span></span><span></span></div>
+                <span id="audioNowPlaying" class="text-xs font-display font-bold text-ypt-text truncate">Study Music</span>
+              </div>
+              <button id="stopAudioBtn" class="px-2 py-0.5 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-[10px] font-semibold text-ypt-secondary hover:text-ypt-text transition cursor-pointer">Stop</button>
+            </div>
+            <div class="m3-stack">
+              <button data-sound="lofi" class="sound-opt m3-item w-full px-3.5 py-2.5 text-left flex items-center justify-between cursor-pointer">
+                <div>
+                  <div class="text-xs font-medium text-ypt-text">Lo-Fi Rhodes Chords</div>
+                  <div class="text-[10px] text-ypt-muted">Warm electric piano progressions</div>
+                </div>
+                <span class="sound-pill text-[10px] font-semibold tabular-nums-clean text-ypt-muted">OFF</span>
+              </button>
+              <button data-sound="piano" class="sound-opt m3-item w-full px-3.5 py-2.5 text-left flex items-center justify-between cursor-pointer">
+                <div>
+                  <div class="text-xs font-medium text-ypt-text">Ambient Piano Drift</div>
+                  <div class="text-[10px] text-ypt-muted">Soft felt-piano pentatonic notes</div>
+                </div>
+                <span class="sound-pill text-[10px] font-semibold tabular-nums-clean text-ypt-muted">OFF</span>
+              </button>
+              <button data-sound="pad" class="sound-opt m3-item w-full px-3.5 py-2.5 text-left flex items-center justify-between cursor-pointer">
+                <div>
+                  <div class="text-xs font-medium text-ypt-text">Deep Focus Synth Pad</div>
+                  <div class="text-[10px] text-ypt-muted">Evolving warm analog chords</div>
+                </div>
+                <span class="sound-pill text-[10px] font-semibold tabular-nums-clean text-ypt-muted">OFF</span>
+              </button>
+              <button data-sound="binaural" class="sound-opt m3-item w-full px-3.5 py-2.5 text-left flex items-center justify-between cursor-pointer">
+                <div>
+                  <div class="text-xs font-medium text-ypt-text">Binaural Alpha Wave</div>
+                  <div class="text-[10px] text-ypt-muted">10 Hz subtle stereo focus drone</div>
+                </div>
+                <span class="sound-pill text-[10px] font-semibold tabular-nums-clean text-ypt-muted">OFF</span>
+              </button>
+            </div>
+           <!-- YouTube / YT Music Stream Input -->
+            <div class="mt-3 pt-2.5 border-t border-white/[0.08]">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-ypt-muted mb-1.5">YouTube / YT Music Link</div>
+              <div class="flex gap-1.5">
+                <input id="ytUrlInput" type="text" placeholder="Paste video or playlist URL…" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-black/35 border border-white/[0.09] text-[11px] text-ypt-text placeholder:text-ypt-muted outline-none focus:border-ypt-orange" />
+                <button id="ytPlayBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-ypt-orange text-[#0c0e0d] text-[11px] font-bold cursor-pointer shrink-0">Play</button>
+              </div>
+              <div id="ytPlayerWrap" class="hidden mt-2 rounded-xl overflow-hidden border border-white/10 bg-black aspect-video">
+                <div id="ytPlayerMount"></div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-white/[0.08]">
+              <div class="flex items-center justify-between text-[10px] text-ypt-muted mb-1.5">
+                <span>Volume</span>
+                <span id="volumeLabel" class="tabular-nums-clean">50%</span>
+              </div>
+              <input id="audioVolumeSlider" type="range" min="0" max="100" value="50" class="ypt-slider" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Todos -->
+        <button id="openTodosBtn" type="button" title="Todos" class="dash-icon-pill">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+          </svg>
+          <span id="headerTodoBadge" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-ypt-orange text-[#0c0e0d] text-[10px] font-bold leading-4 text-center tabular-nums-clean">0</span>
+          <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Todos</span></span>
+        </button>
+
+        <!-- Calendar -->
+        <button id="openCalendarBtn" type="button" title="Calendar (C)" class="dash-icon-pill">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3"/>
+            <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+          <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Calendar</span></span>
+        </button>
+
+        <!-- Settings -->
+        <button id="openSettingsBtn" type="button" title="Settings" class="dash-icon-pill">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+          <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Settings</span></span>
+        </button>
+      </div>
+    </header>
+    <!-- 2. BALANCED TWO-COLUMN DASHBOARD (flat, matte, uncluttered) -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start flex-1">
+
+      <!-- LEFT COLUMN: Compact Timer + Quick Todos -->
+      <div class="lg:col-span-5 flex flex-col gap-3.5">
+
+        <section class="reveal-stage card-surface rounded-2xl p-5 flex flex-col gap-4" style="animation-delay: 0.1s;">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div id="todayDateLabel" class="text-[10px] font-display font-bold uppercase tracking-[0.14em]" style="color: var(--subject-color, #f97316);">TODAY</div>
+              <h1 id="heroSubjectTitle" class="font-display text-xl font-bold text-ypt-text mt-0.5">Maths</h1>
+            </div>
+            <div class="inline-flex p-1 rounded-xl depth-well">
+              <button data-mode="stopwatch" class="mode-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer">Stopwatch</button>
+              <button data-mode="pomodoro" class="mode-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer">Pomodoro</button>
+            </div>
+          </div>
+
+          <!-- 3D Flip Clock: Front = Active Focus Timer | Back = Highlighted Break Clock -->
+          <div class="clock-flip-scene">
+            <div id="clockFlipCard" class="clock-flip-card is-break">
+              <!-- FRONT FACE: Focusing -->
+              <div class="clock-face clock-face-focus">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="flex items-center gap-1.5 text-[10px] font-display font-bold uppercase tracking-[0.14em]" style="color: var(--subject-color, #f97316);">
+                    <span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background-color: var(--subject-color, #f97316);"></span>
+                    <span id="focusFaceLabel">FOCUSING</span>
+                  </span>
+                  <span id="focusFaceModeTag" class="text-[10px] font-medium text-ypt-muted uppercase tracking-wider">Stopwatch</span>
+                </div>
+                <button id="mainTimerDisplay" title="Open Zen Mode" class="text-left tabular-nums-clean text-[42px] sm:text-[46px] font-bold text-ypt-text leading-none hover:opacity-90 transition cursor-pointer">00:00:00</button>
+              </div>
+
+              <!-- BACK FACE: On a Break (distinct highlighted warm style) -->
+              <div class="clock-face clock-face-break">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-[10px] font-display font-bold uppercase tracking-[0.14em] text-amber-400">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                    ON A BREAK
+                  </span>
+                  <span class="text-[10px] font-medium text-amber-200/60">Break time</span>
+                </div>
+                <button id="breakTimerDisplay" title="Click to open Zen Mode" class="text-left tabular-nums-clean text-[38px] sm:text-[42px] font-semibold tracking-tight text-amber-300 leading-none hover:opacity-90 transition cursor-pointer">00:00:00</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="pomoPresetBar" class="hidden items-center gap-1.5 -mt-1">
+            <button data-pomo="15" class="pomo-preset px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#141816] border border-white/[0.07] text-ypt-secondary hover:text-ypt-text transition cursor-pointer">15m</button>
+            <button data-pomo="25" class="pomo-preset px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#141816] border border-white/[0.07] text-ypt-secondary hover:text-ypt-text transition cursor-pointer">25m</button>
+            <button data-pomo="45" class="pomo-preset px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#141816] border border-white/[0.07] text-ypt-secondary hover:text-ypt-text transition cursor-pointer">45m</button>
+            <button data-pomo="50" class="pomo-preset px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#141816] border border-white/[0.07] text-ypt-secondary hover:text-ypt-text transition cursor-pointer">50m</button>
+          </div>
+
+         <!-- Linear Progress Bar -->
+          <div>
+            <div class="flex items-center justify-between text-[11px] text-ypt-muted mb-1.5">
+              <span>Today's progress</span>
+              <span class="tabular-nums-clean"><strong id="heroTotalMinutes" class="text-ypt-text">0m</strong> / <span id="statGoalSub">6h</span></span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-ticks"><span></span><span></span><span></span></div>
+              <div id="heroLinearProgress" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Primary Controls -->
+          <div class="grid grid-cols-3 gap-2">
+            <button id="startPauseBtn" class="depth-btn py-2.5 px-3 rounded-xl font-semibold text-sm text-[#0c0e0d] flex items-center justify-center gap-1.5 transition cursor-pointer" style="background-color: var(--subject-color, #f97316);">
+              <span id="startPauseLabel">Start</span>
+            </button>
+            <button id="resetTimerBtn" class="depth-btn py-2.5 px-3 rounded-xl bg-[#161b18] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-semibold text-ypt-secondary hover:text-ypt-text transition cursor-pointer">
+              Reset
+            </button>
+            <button id="finishSessionBtn" class="depth-btn py-2.5 px-3 rounded-xl bg-[#161b18] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-semibold text-ypt-text transition cursor-pointer">
+              Finish
+            </button>
+          </div>
+
+          <!-- 3 Compact Stats Tiles with Recessed Depth -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-xl depth-well px-3 py-2">
+              <div id="statSubjectsCount" class="tabular-nums-clean text-base font-bold text-ypt-text leading-tight">3</div>
+              <div class="text-[10px] text-ypt-muted mt-0.5">subjects</div>
+            </div>
+            <div class="rounded-xl depth-well px-3 py-2">
+              <div id="statSessionsCount" class="tabular-nums-clean text-base font-bold text-ypt-text leading-tight">0</div>
+              <div class="text-[10px] text-ypt-muted mt-0.5">sessions</div>
+            </div>
+            <button id="editGoalBtn" title="Click to edit daily goal" class="rounded-xl depth-well hover:border-white/15 px-3 py-2 text-left transition cursor-pointer">
+              <div id="statGoalPct" class="tabular-nums-clean text-base font-bold leading-tight" style="color: var(--subject-color, #f97316);">0%</div>
+              <div class="text-[10px] text-ypt-muted mt-0.5">daily goal</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Quick Todos Panel directly below Timer -->
+        <section class="reveal-stage card-surface rounded-2xl p-5 flex flex-col" style="animation-delay: 0.16s;">
+          <div class="flex items-center justify-between gap-2 mb-3.5">
+            <div class="flex items-center gap-2">
+              <h2 class="font-display text-base font-bold text-ypt-text">Quick Todos</h2>
+              <span id="quickPendingCount" class="text-[11px] text-ypt-muted tabular-nums-clean">2 pending</span>
+            </div>
+            <button id="manageTodosLink" class="text-[11px] font-medium transition cursor-pointer hover:opacity-80" style="color: var(--subject-color, #f97316);">Manage all →</button>
+          </div>
+
+          <form id="quickTodoForm" class="flex flex-wrap sm:flex-nowrap gap-2 mb-3.5">
+            <input id="quickTodoInput" type="text" placeholder="Add a study task…" class="flex-1 min-w-[140px] px-3.5 py-2 rounded-xl bg-[#121614] border border-white/[0.07] focus:border-white/25 text-xs sm:text-sm text-ypt-text placeholder:text-ypt-muted outline-none transition" />
+            <select id="quickTodoSubject" class="px-2.5 py-2 rounded-xl bg-[#121614] border border-white/[0.07] text-xs text-ypt-secondary outline-none cursor-pointer">
+              <option value="">No Tag</option>
+            </select>
+            <button type="submit" class="depth-btn px-4 py-2 rounded-xl text-xs font-semibold text-[#0c0e0d] transition cursor-pointer hover:brightness-110" style="background-color: var(--subject-color, #f97316);">Add</button>
+          </form>
+
+          <ul id="quickTodoList" class="m3-stack"></ul>
+          <div id="quickTodoEmpty" class="hidden text-center text-xs text-ypt-muted py-5">All caught up! Add a study task above.</div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Subjects (with Log Time & + Add in heading) + Daily Ledger -->
+      <div class="lg:col-span-7 flex flex-col gap-3.5">
+
+        <!-- Subjects Panel -->
+        <section class="reveal-stage card-surface rounded-2xl p-5" style="animation-delay: 0.14s;">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2.5">
+              <h2 class="font-display text-base font-bold text-ypt-text">Subjects</h2>
+              <span id="subjectsTotalBadge" class="text-[11px] text-ypt-muted tabular-nums-clean">3</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="openManualLogBtn" type="button" title="Log study time manually" class="dash-icon-pill">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="13" r="8"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2.5 1.5M9.5 2.5h5"/>
+                </svg>
+                <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Log Time</span></span>
+              </button>
+              <button id="addSubjectHeaderBtn" type="button" title="Add New Subject" class="dash-icon-pill">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+                </svg>
+                <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Add Subject</span></span>
+              </button>
+            </div>
+          </div>
+
+          <div id="subjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+            <!-- Rendered evenly by JS -->
+          </div>
+        </section>
+
+        <!-- Daily Ledger (10-minute timeline blocks) -->
+        <section class="reveal-stage card-surface rounded-2xl p-5" style="animation-delay: 0.2s;">
+          <div class="flex items-center justify-between gap-3 mb-3.5 flex-wrap">
+            <div class="flex items-center gap-2">
+              <h2 class="font-display text-base font-bold text-ypt-text">Daily Ledger</h2>
+              <span class="text-[11px] text-ypt-muted">10-minute blocks</span>
+            </div>
+            <div id="timelineLegend" class="flex items-center gap-3 flex-wrap"></div>
+          </div>
+          <div id="timelineGrid" class="grid grid-cols-[40px_repeat(6,1fr)] gap-x-1.5 gap-y-1.5 text-[10px] text-ypt-muted items-center max-h-[320px] overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- REDESIGNED ZEN FOCUS MODE OVERLAY (untouched v1.1 sanctuary, solid dark backdrop) -->
+  <div id="zenOverlay" class="zen-overlay-shell fixed inset-0 z-[90] flex flex-col justify-between p-5 sm:p-8 overflow-y-auto" style="background-color: #0a0c0b;">
+    <div id="zenGlowOrb" class="zen-ambient-orb fixed left-1/2 top-1/2 w-[560px] h-[560px] rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(249,115,22,0.28) 0%, transparent 66%);"></div>
+
+    <header class="relative z-20 flex items-center justify-between gap-4 w-full max-w-5xl mx-auto">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="zenSubjectDot" class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: #f97316;"></span>
+        <div class="min-w-0">
+          <div id="zenSubjectName" class="font-display text-sm sm:text-base font-bold text-ypt-text truncate">Maths</div>
+          <div id="zenStatusLabel" class="text-[10px] font-semibold uppercase tracking-[0.14em] text-ypt-muted">Ready</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <div id="zenClock" class="tabular-nums-clean text-xs sm:text-sm font-medium text-ypt-secondary">12:00 PM</div>
+        <button id="zenMinimizeBtn" title="Minimize Zen Mode (Esc)" class="px-3 py-1.5 rounded-xl bg-ypt-elevated hover:bg-white/10 border border-white/[0.08] text-xs font-medium text-ypt-secondary hover:text-ypt-text flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 9L4 4m0 0v5m0-5h5M15 9l5-5m0 0v5m0-5h-5M9 15l-5 5m0 0v-5m0 5h5M15 15l5 5m0 0v-5m0 5h-5"/>
+          </svg>
+          <span class="hidden sm:inline">Minimize</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="relative z-10 flex flex-col items-center justify-center gap-6 my-auto py-6">
+      <div class="relative w-72 h-72 sm:w-[344px] sm:h-[344px] flex items-center justify-center">
+        <svg class="w-full h-full -rotate-90" viewBox="0 0 264 264">
+          <circle cx="132" cy="132" r="118" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="7" />
+          <circle id="zenRingArc" class="ring-arc" cx="132" cy="132" r="118" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round" stroke-dasharray="741.42" stroke-dashoffset="741.42" />
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-8">
+          <div id="zenTimerDisplay" class="tabular-nums-clean text-[42px] sm:text-[50px] font-semibold text-ypt-text leading-none">00:00:00</div>
+          <div id="zenSubMetric" class="text-[11px] sm:text-xs text-ypt-muted mt-3 tabular-nums-clean">Maths: 0m · Today: 0m</div>
+          <div id="zenModeSubTag" class="mt-2.5 px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.07] text-[10px] font-semibold uppercase tracking-wider text-ypt-secondary">Stopwatch</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 flex-wrap justify-center">
+        <button id="zenPauseResumeBtn" class="zen-pill px-7 py-2.5 rounded-full text-sm font-semibold text-[#0c0e0d] cursor-pointer" style="background-color: var(--subject-color, #f97316);">
+          <span id="zenPauseLabel">Start</span>
+        </button>
+        <button id="zenStopStudyingBtn" class="zen-pill px-6 py-2.5 rounded-full text-sm font-semibold bg-[#181f1c] border border-white/[0.14] text-ypt-text cursor-pointer">
+          Stop studying
+        </button>
+      </div>
+    </div>
+
+    <div class="relative z-20 flex flex-col items-center gap-3 max-w-2xl w-full mx-auto">
+      <div id="miniSwCollapse" class="mini-sw-collapse">
+        <div class="mini-sw-collapse-inner pb-1">
+          <div class="w-full rounded-2xl bg-ypt-card/85 border border-white/[0.09] backdrop-blur-xl px-4 py-3.5 shadow-2xl">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[10px] font-display font-bold uppercase tracking-[0.14em] text-ypt-muted">Problem-Set Stopwatch</div>
+                <div id="miniSwDisplay" class="tabular-nums-clean text-2xl font-semibold text-ypt-text mt-0.5">00:00</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="miniSwToggleBtn" title="Play / Pause" class="w-9 h-9 rounded-xl bg-ypt-elevated hover:bg-white/10 border border-white/10 flex items-center justify-center text-ypt-text transition cursor-pointer">
+                  <svg id="miniSwPlayIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  <svg id="miniSwPauseIcon" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                </button>
+                <button id="miniSwLapBtn" class="px-3 h-9 rounded-xl bg-ypt-elevated hover:bg-white/10 border border-white/10 text-[11px] font-bold tracking-wide transition cursor-pointer" style="color: var(--subject-color, #f97316);">LAP</button>
+                <button id="miniSwResetBtn" title="Reset" class="w-9 h-9 rounded-xl bg-ypt-elevated hover:bg-white/10 border border-white/10 flex items-center justify-center text-ypt-secondary hover:text-ypt-text transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                </button>
+              </div>
+            </div>
+            <div id="miniSwLaps" class="hidden mt-3 pt-2.5 border-t border-white/[0.07] flex flex-wrap gap-1.5 max-h-20 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-2 px-2.5 py-2.5 rounded-[22px] bg-ypt-card/80 border border-white/[0.09] backdrop-blur-xl shadow-2xl">
+        <button id="zenModePill" class="zen-icon-pill" title="Switch Stopwatch / Pomodoro">
+          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+          <span class="zen-pill-label-wrap"><span id="zenModePillLabel" class="zen-pill-label-inner">Stopwatch</span></span>
+        </button>
+
+        <div class="zen-menu-wrap">
+          <div class="zen-menu-popup">
+            <div class="text-[10px] font-display font-bold uppercase tracking-[0.14em] text-ypt-muted px-2.5 pt-1 pb-2">Study Music</div>
+            <div id="zenMusicStack" class="m3-stack">
+              <button data-zen-sound="lofi" class="zen-sound-btn m3-item w-full px-3.5 py-2 text-left text-xs font-medium text-ypt-text flex items-center justify-between cursor-pointer"><span>Lo-Fi Rhodes</span><span class="zen-sound-status text-[10px] font-semibold text-ypt-muted">OFF</span></button>
+              <button data-zen-sound="piano" class="zen-sound-btn m3-item w-full px-3.5 py-2 text-left text-xs font-medium text-ypt-text flex items-center justify-between cursor-pointer"><span>Ambient Piano</span><span class="zen-sound-status text-[10px] font-semibold text-ypt-muted">OFF</span></button>
+              <button data-zen-sound="pad" class="zen-sound-btn m3-item w-full px-3.5 py-2 text-left text-xs font-medium text-ypt-text flex items-center justify-between cursor-pointer"><span>Deep Synth Pad</span><span class="zen-sound-status text-[10px] font-semibold text-ypt-muted">OFF</span></button>
+              <button data-zen-sound="binaural" class="zen-sound-btn m3-item w-full px-3.5 py-2 text-left text-xs font-medium text-ypt-text flex items-center justify-between cursor-pointer"><span>Alpha Wave 10 Hz</span><span class="zen-sound-status text-[10px] font-semibold text-ypt-muted">OFF</span></button>
+              <button data-zen-sound="off" class="zen-sound-btn m3-item w-full px-3.5 py-2 text-left text-xs font-medium text-ypt-secondary flex items-center justify-between cursor-pointer"><span>Mute Audio</span><span class="zen-sound-status text-[10px] text-ypt-muted"></span></button>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-white/[0.08] px-1">
+              <div class="flex items-center justify-between text-[10px] text-ypt-muted mb-1"><span>Volume</span><span id="zenVolumeLabel" class="tabular-nums-clean">50%</span></div>
+              <input id="zenVolumeSlider" type="range" min="0" max="100" value="50" class="ypt-slider" />
+            </div>
+          </div>
+          <button type="button" class="zen-icon-pill" title="Study Music">
+            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span id="zenMusicActiveDot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-ypt-orange ring-2 ring-[#161b18]"></span>
+            <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Study Music</span></span>
+          </button>
+        </div>
+
+        <div class="zen-menu-wrap">
+          <div class="zen-menu-popup">
+            <div class="text-[10px] font-display font-bold uppercase tracking-[0.14em] text-ypt-muted px-2.5 pt-1 pb-2">Switch Subject</div>
+            <div id="zenSubjectStack" class="m3-stack"></div>
+          </div>
+          <button type="button" class="zen-icon-pill" title="Switch Subject">
+            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+            <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Subjects</span></span>
+          </button>
+        </div>
+
+        <button id="zenToggleMiniSwPill" class="zen-icon-pill" title="Problem-Set Timer">
+          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 2h4M12 14l3-3M12 22a8 8 0 100-16 8 8 0 000 16z"/></svg>
+          <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Problem Timer</span></span>
+        </button>
+
+        <button id="zenOpenSettingsPill" class="zen-icon-pill" title="Settings">
+          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Settings</span></span>
+        </button>
+
+        <button id="zenDockExitBtn" class="zen-icon-pill" title="Exit Zen Mode">
+          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Exit Zen</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WELCOME BACK BREAK-TAG MODAL -->
+  <div id="breakTagModal" class="hidden fixed inset-0 z-[130] bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#131715] border border-white/10 shadow-2xl overflow-hidden">
+      <div class="px-6 pt-5 pb-4 border-b border-white/[0.07]">
+        <h3 class="font-display text-xl font-bold text-ypt-text">Welcome back</h3>
+        <p id="breakModalSubtitle" class="text-xs text-ypt-secondary mt-1">You were on a break for 00:00:00 — what was it for?</p>
+      </div>
+      <div class="p-5">
+        <div id="breakTagsGrid" class="grid grid-cols-3 gap-2.5"></div>
+        <div id="breakTagEditor" class="hidden mt-4 pt-3.5 border-t border-white/[0.07]">
+          <div class="text-[11px] font-semibold text-ypt-secondary mb-2">Manage break tags</div>
+          <form id="addBreakTagForm" class="flex gap-2 mb-2.5">
+            <input id="newBreakTagInput" type="text" placeholder="e.g. Walk, Water…" maxlength="16" class="flex-1 px-3 py-1.5 rounded-xl bg-black/35 border border-white/[0.09] text-xs text-ypt-text placeholder:text-ypt-muted outline-none" />
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-ypt-orange text-[#0c0e0d] text-xs font-semibold cursor-pointer">Add</button>
+          </form>
+          <div id="editableBreakTagsList" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+      <div class="px-6 py-3.5 border-t border-white/[0.07] bg-black/20 flex items-center justify-between">
+        <button id="skipBreakTagBtn" class="text-xs font-medium text-ypt-secondary hover:text-ypt-text transition cursor-pointer">Skip — just start studying</button>
+        <button id="toggleEditBreakTagsBtn" class="text-xs font-medium text-ypt-muted hover:text-ypt-text transition cursor-pointer">Edit tags</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT SUBJECT MODAL -->
+  <div id="subjectModal" class="hidden fixed inset-0 z-[130] bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#131715] border border-white/10 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between">
+        <h3 id="subjectModalTitle" class="font-display text-base font-bold text-ypt-text">Add New Subject</h3>
+        <button id="closeSubjectModalBtn" class="text-ypt-muted hover:text-ypt-text text-sm cursor-pointer">✕</button>
+      </div>
+      <form id="subjectForm" class="p-5 space-y-4">
+        <input type="hidden" id="editSubjectId" />
+        <div>
+          <label for="subjectNameInput" class="block text-xs font-medium text-ypt-secondary mb-1.5">Subject Name</label>
+          <input id="subjectNameInput" type="text" required maxlength="28" placeholder="e.g. Chemistry, Organic, History" class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/[0.09] focus:border-ypt-orange text-sm text-ypt-text placeholder:text-ypt-muted outline-none transition" />
+        </div>
+        <div>
+          <div class="text-xs font-medium text-ypt-secondary mb-2">Theme Color</div>
+          <div id="subjectColorSwatches" class="flex items-center gap-2.5 flex-wrap"></div>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <div class="flex items-center gap-2">
+            <button type="button" id="deleteSubjectBtn" class="hidden px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-xs font-medium text-red-400 cursor-pointer">Delete</button>
+          </div>
+          <button type="submit" class="ml-auto px-5 py-2 rounded-xl bg-ypt-orange hover:brightness-110 text-xs font-bold text-[#0c0e0d] transition cursor-pointer">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TODOS SLIDE-OVER DRAWER -->
+  <div id="todosDrawerBackdrop" class="hidden fixed inset-0 z-[125] bg-black/60"></div>
+  <aside id="todosDrawer" class="hidden fixed right-0 top-0 bottom-0 z-[126] w-full max-w-md bg-[#111513] border-l border-white/10 shadow-2xl flex flex-col">
+    <div class="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between">
+      <div>
+        <h3 class="font-display text-base font-bold text-ypt-text">All Todos</h3>
+        <p id="drawerTodoStats" class="text-[11px] text-ypt-muted mt-0.5 tabular-nums-clean">0 pending · 0 completed</p>
+      </div>
+      <button id="closeTodosDrawerBtn" class="p-2 rounded-xl bg-ypt-elevated hover:bg-white/10 text-ypt-secondary hover:text-ypt-text cursor-pointer">✕</button>
+    </div>
+    <div class="p-4 border-b border-white/[0.07] space-y-3">
+      <form id="drawerTodoForm" class="flex gap-2">
+        <input id="drawerTodoInput" type="text" placeholder="Add a study task…" class="flex-1 px-3 py-2 rounded-xl bg-black/35 border border-white/[0.09] text-xs text-ypt-text placeholder:text-ypt-muted outline-none" />
+        <select id="drawerTodoSubject" class="px-2.5 py-2 rounded-xl bg-black/35 border border-white/[0.09] text-xs text-ypt-secondary outline-none cursor-pointer"><option value="">No Tag</option></select>
+        <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#0c0e0d] cursor-pointer" style="background-color: var(--subject-color, #f97316);">Add</button>
+      </form>
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex p-1 rounded-xl bg-black/35 border border-white/[0.06]">
+          <button data-todo-filter="all" class="todo-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer">All</button>
+          <button data-todo-filter="pending" class="todo-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer">Pending</button>
+          <button data-todo-filter="done" class="todo-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer">Done</button>
+        </div>
+        <button id="clearDoneTodosBtn" class="text-[11px] text-ypt-muted hover:text-ypt-text cursor-pointer">Clear done</button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-y-auto p-4">
+      <ul id="drawerTodoList" class="m3-stack"></ul>
+      <div id="drawerTodoEmpty" class="hidden text-center text-xs text-ypt-muted py-12">No tasks in this view.</div>
+    </div>
+  </aside>
+
+<!-- MONTHLY CALENDAR MODAL (Compact + Tactile Depth) -->
+  <div id="calendarModal" class="hidden fixed inset-0 z-[130] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface w-full max-w-lg rounded-2xl overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button id="calPrevMonthBtn" type="button" title="Previous month (Left arrow)" class="depth-btn w-8 h-8 rounded-lg bg-[#161b18] hover:bg-white/[0.08] border border-white/[0.08] text-ypt-secondary hover:text-white flex items-center justify-center transition cursor-pointer">‹</button>
+          <h3 id="calMonthTitle" class="font-display text-lg font-bold text-white tracking-tight min-w-[148px] text-center">December 2026</h3>
+          <button id="calNextMonthBtn" type="button" title="Next month (Right arrow)" class="depth-btn w-8 h-8 rounded-lg bg-[#161b18] hover:bg-white/[0.08] border border-white/[0.08] text-ypt-secondary hover:text-white flex items-center justify-center transition cursor-pointer">›</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="calJumpTodayBtn" type="button" class="depth-btn px-3 py-1.5 rounded-lg bg-ypt-orange hover:brightness-110 text-[11px] font-bold text-[#0c0e0d] transition cursor-pointer">Today</button>
+          <button id="closeCalendarModalBtn" type="button" class="depth-btn w-8 h-8 rounded-lg bg-[#161b18] hover:bg-white/[0.08] border border-white/[0.08] text-ypt-secondary hover:text-white flex items-center justify-center transition cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- Compact Monthly Summary Strip with Emojis -->
+      <div class="px-4 pt-3.5 grid grid-cols-3 gap-2">
+        <div class="rounded-xl depth-well px-3 py-2">
+          <div class="text-[10px] uppercase tracking-wider text-ypt-muted font-semibold flex items-center gap-1"><span>📅</span> Month</div>
+          <div id="calMonthTotal" class="tabular-nums-clean text-sm font-bold text-white mt-0.5">0m</div>
+        </div>
+        <div class="rounded-xl depth-well px-3 py-2">
+          <div class="text-[10px] uppercase tracking-wider text-ypt-muted font-semibold flex items-center gap-1"><span>🏆</span> Best Day</div>
+          <div id="calHighestDay" class="tabular-nums-clean text-sm font-bold text-ypt-orange mt-0.5">—</div>
+        </div>
+        <div class="rounded-xl depth-well px-3 py-2">
+          <div class="text-[10px] uppercase tracking-wider text-ypt-muted font-semibold flex items-center gap-1"><span>🔥</span> Streak</div>
+          <div id="calStreak" class="tabular-nums-clean text-sm font-bold text-emerald-400 mt-0.5">0d</div>
+        </div>
+      </div>
+
+      <!-- Weekday Labels -->
+      <div class="px-4 pt-3 pb-1.5 grid grid-cols-7 gap-1.5 text-center text-[10px] font-semibold tracking-wider text-ypt-muted">
+        <span>SU</span><span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span>
+      </div>
+
+      <!-- Compact Day Grid -->
+      <div id="calMonthGrid" class="px-4 pb-3.5 grid grid-cols-7 gap-1.5"></div>
+
+      <!-- Selected Day Detail + Subject Breakdown -->
+      <div class="px-5 py-3 border-t border-white/[0.08] bg-[#0e1210] space-y-2">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xs">📌</span>
+            <span id="calSelectedDate" class="text-xs font-semibold text-white truncate">Today</span>
+          </div>
+          <span id="calSelectedMinutes" class="tabular-nums-clean text-xs font-bold text-ypt-orange">0 min</span>
+        </div>
+        <div id="calSelectedSubjects" class="flex flex-wrap gap-1.5 text-[11px] text-ypt-muted">
+          No subjects logged on this day.
+        </div>
+      </div>
+    </div>
+  </div>
+      <!-- Monthly Summary Stats -->
+      <div class="px-5 pt-4 grid grid-cols-3 gap-2.5">
+        <div class="rounded-xl depth-well px-3.5 py-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-ypt-muted font-semibold">This Month</div>
+          <div id="calMonthTotal" class="tabular-nums-clean text-base font-bold text-white mt-0.5">0m</div>
+        </div>
+        <div class="rounded-xl depth-well px-3.5 py-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-ypt-muted font-semibold">Highest Day</div>
+          <div id="calHighestDay" class="tabular-nums-clean text-base font-bold text-ypt-orange mt-0.5">—</div>
+        </div>
+        <div class="rounded-xl depth-well px-3.5 py-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-ypt-muted font-semibold">Daily Streak</div>
+          <div id="calStreak" class="tabular-nums-clean text-base font-bold text-emerald-400 mt-0.5">0d</div>
+        </div>
+      </div>
+
+      <div class="px-5 pt-4 pb-2 grid grid-cols-7 gap-2 text-center text-[11px] font-semibold tracking-wider text-ypt-muted">
+        <span>SU</span><span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span>
+      </div>
+
+      <div id="calMonthGrid" class="px-5 pb-4 grid grid-cols-7 gap-2"></div>
+
+      <!-- Selected Day Detail + Subject Breakdown -->
+      <div class="px-6 py-4 border-t border-white/[0.08] bg-[#131715] space-y-2.5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-ypt-orange shrink-0"></span>
+            <span id="calSelectedDate" class="text-sm font-semibold text-white truncate">Today</span>
+          </div>
+          <span id="calSelectedMinutes" class="tabular-nums-clean text-sm font-bold text-white">0 min</span>
+        </div>
+        <div id="calSelectedSubjects" class="flex flex-wrap gap-1.5 text-[11px] text-ypt-muted">
+          No subjects logged on this day.
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- DAILY GOAL MODAL -->
+  <div id="goalModal" class="hidden fixed inset-0 z-[130] bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-2xl bg-[#131715] border border-white/10 shadow-2xl p-5">
+      <h3 class="font-display text-base font-bold text-ypt-text mb-1">Daily Focus Goal</h3>
+      <p class="text-[11px] text-ypt-muted mb-4">Set your daily target in hours (e.g. 6 or 8).</p>
+      <form id="goalForm" class="space-y-4">
+        <input id="goalHoursInput" type="number" min="0.5" max="18" step="0.5" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/[0.09] text-sm text-ypt-text tabular-nums-clean outline-none" />
+        <div class="flex justify-end gap-2">
+          <button type="button" id="cancelGoalBtn" class="px-3.5 py-2 rounded-xl bg-ypt-elevated text-xs text-ypt-secondary hover:text-ypt-text cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-ypt-orange text-xs font-bold text-[#0c0e0d] cursor-pointer">Save Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MANUAL TIME LOG MODAL -->
+  <div id="manualLogModal" class="hidden fixed inset-0 z-[130] bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-2xl bg-[#131715] border border-white/10 shadow-2xl p-5">
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="font-display text-base font-bold text-ypt-text">Manual Time Entry</h3>
+        <button type="button" id="closeManualLogBtn" class="text-ypt-muted hover:text-ypt-text text-sm cursor-pointer">✕</button>
+      </div>
+      <p class="text-[11px] text-ypt-muted mb-4">Add offline study minutes (use a negative number to subtract).</p>
+      <form id="manualLogForm" class="space-y-3.5">
+        <div>
+          <label for="manualLogSubject" class="block text-xs font-medium text-ypt-secondary mb-1">Subject</label>
+          <select id="manualLogSubject" required class="w-full px-3 py-2 rounded-xl bg-black/35 border border-white/[0.09] text-sm text-ypt-text outline-none cursor-pointer"></select>
+        </div>
+        <div>
+          <label for="manualLogMinutes" class="block text-xs font-medium text-ypt-secondary mb-1">Minutes</label>
+          <input id="manualLogMinutes" type="number" step="1" required placeholder="e.g. 30 or -15" class="w-full px-3 py-2 rounded-xl bg-black/35 border border-white/[0.09] text-sm text-ypt-text tabular-nums-clean outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancelManualLogBtn" class="px-3.5 py-2 rounded-xl bg-ypt-elevated text-xs text-ypt-secondary hover:text-ypt-text cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-ypt-orange text-xs font-bold text-[#0c0e0d] cursor-pointer">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-[140] bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl bg-[#111513] border border-white/10 shadow-2xl">
+      <div class="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between sticky top-0 bg-[#111513] z-10">
+        <div>
+          <h3 class="font-display text-base font-bold text-ypt-text">Settings</h3>
+          <p class="text-[11px] text-ypt-muted mt-0.5">Personalize branding, timer behavior, motion, and data.</p>
+        </div>
+        <button id="closeSettingsModalBtn" class="p-2 rounded-xl bg-ypt-elevated hover:bg-white/10 text-ypt-secondary hover:text-ypt-text cursor-pointer">✕</button>
+      </div>
+      <div class="p-6 space-y-6">
+        <div>
+          <div class="text-[10px] font-display font-bold uppercase tracking-[0.14em] text-ypt-muted mb-2.5 px-1">Profile &amp; Branding</div>
+          <div class="m3-stack">
+            <div class="m3-item px-4 py-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label for="settingUserName" class="block text-[11px] font-medium text-ypt-secondary mb-1">Display Name</label><input id="settingUserName" type="text" maxlength="24" class="w-full px-3 py-1.5 rounded-xl bg-black/35 border border-white/[0.09] text-xs text-ypt-text outline-none" /></div>
+              <div><label for="settingBrandName" class="block text-[11px] font-medium text-ypt-secondary mb-1">Header Title</label><input id="settingBrandName" type="text" maxlength="18" class="w-full px-3 py-1.5 rounded-xl bg-black/35 border border-white/[0.09] text-xs text-ypt-text outline-none" /></div>
+            </div>
+            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Region</div><div class="text-[10px] text-ypt-muted">Shown beneath your display name</div></div><input id="settingRegion" type="text" maxlength="16" class="w-28 px-3 py-1.5 rounded-xl bg-black/35 border border-white/[0.09] text-xs text-ypt-text text-right outline-none" /></div>
+            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Play intro animation on launch</div><div class="text-[10px] text-ypt-muted">Show the animated splash logo when opening</div></div><div class="flex items-center gap-2.5"><button type="button" id="replayIntroBtn" class="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-[10px] font-semibold text-ypt-secondary hover:text-ypt-text transition cursor-pointer">Replay</button><input id="settingShowSplash" type="checkbox" class="ypt-switch" /></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="text-[10px] font-display font-bold uppercase tracking-[0.14em] text-ypt-muted mb-2.5 px-1">Timer &amp; Zen Mode</div>
+          <div class="m3-stack">
+            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Daily Focus Goal (hours)</div><div class="text-[10px] text-ypt-muted">Used for dashboard progress bar</div></div><input id="settingGoalHours" type="number" min="0.5" max="18" step="0.5" class="w-20 px-3 py-1.5 rounded-xl bg-black/35 border border-white/[0.09] text-xs text-ypt-text text-right tabular-nums-clean outline-none" /></div>
+            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Zen Progress Ring Tracks</div><div class="text-[10px] text-ypt-muted">Applies in Stopwatch mode</div></div><select id="settingZenRingMode" class="px-3 py-1.5 rounded-xl bg-[#161b18] border border-white/[0.12] text-xs text-ypt-text outline-none cursor-pointer"><option value="hour">60-min cycle</option><option value="goal">Daily goal</option><option value="minute">60-sec sweep</option></select></div>
+            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Prompt to tag breaks</div><div class="text-[10px] text-ypt-muted">Show "Welcome back" modal after pausing</div></div><div class="flex items-center gap-2.5"><select id="settingBreakMinSec" class="px-2.5 py-1 rounded-lg bg-[#161b18] border border-white/[0.12] text-[11px] text-ypt-text outline-none cursor-pointer"><option value="3">≥ 3s</option><option value="15">≥ 15s</option><option value="30">≥ 30s</option><option value="60">≥ 1m</option><option value="600">≥ 10m</option><option value="1800">≥ 30m</option><option value="3600">≥ 60m</option></select><input id="settingBreakPrompt" type="checkbox" class="ypt-switch" /></div></div>
+            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Show live clock in Zen Mode</div><div class="text-[10px] text-ypt-muted">Top-right clock inside full-screen focus</div></div><div class="flex items-center gap-2.5"><label class="flex items-center gap-1.5 text-[10px] text-ypt-secondary cursor-pointer"><input id="settingClock24h" type="checkbox" class="accent-orange-500 cursor-pointer" /><span>24h</span></label><input id="settingShowZenClock" type="checkbox" class="ypt-switch" /></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="text-[10px] font-display font-bold uppercase tracking-[0.14em] text-ypt-muted mb-2.5 px-1">Appearance &amp; Motion</div>
+          <div class="m3-stack">
+            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Timer Digit Font</div><div class="text-[10px] text-ypt-muted">All counters stay tabular so digits never jitter</div></div><select id="settingTimerFont" class="px-3 py-1.5 rounded-xl bg-[#161b18] border border-white/[0.12] text-xs text-ypt-text outline-none cursor-pointer"><option value="DM Sans">DM Sans (Crisp)</option><option value="Inter">Inter (Neutral)</option><option value="Plus Jakarta Sans">Plus Jakarta</option><option value="Outfit">Outfit (Geometric)</option></select></div>
+            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Custom dashed cursor ring</div><div class="text-[10px] text-ypt-muted">Desktop floating pointer indicator</div></div><input id="settingShowCursor" type="checkbox" class="ypt-switch" /></div>
+            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Cursor follows subject color</div><div class="text-[10px] text-ypt-muted">Tint cursor ring to match active subject</div></div><input id="settingCursorFollowSubject" type="checkbox" class="ypt-switch" /></div>
+            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Ambient wireframe &amp; stars</div><div class="text-[10px] text-ypt-muted">Subtle mouse-reactive canvas background</div></div><input id="settingShowCanvas" type="checkbox" class="ypt-switch" /></div>
+            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Reduce motion</div><div class="text-[10px] text-ypt-muted">Minimize spring animations and canvas drift</div></div><input id="settingReduceMotion" type="checkbox" class="ypt-switch" /></div>
+          </div>
+        </div>
+        <div>
+          <div class="text-[10px] font-display font-bold uppercase tracking-[0.14em] text-ypt-muted mb-2.5 px-1">Audio &amp; Data</div>
+          <div class="m3-stack">
+            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Pomodoro completion chime</div><div class="text-[10px] text-ypt-muted">Soft harmonic chime when block finishes</div></div><input id="settingCompletionChime" type="checkbox" class="ypt-switch" /></div>
+            <div class="m3-item px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-medium text-ypt-text">Backup &amp; Reset</div>
+             <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" id="exportDataBtn" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-semibold text-ypt-text transition cursor-pointer">Export JSON</button>
+                <button type="button" id="importDataBtn" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-semibold text-ypt-text transition cursor-pointer">Import JSON</button>
+                <input type="file" id="importDataInput" accept=".json,application/json" class="hidden" />
+                <button type="button" id="resetTodayBtn" class="px-3 py-1.5 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/25 text-[11px] font-semibold text-orange-300 transition cursor-pointer">Reset Today</button>
+                <button type="button" id="resetAllBtn" class="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-[11px] font-semibold text-red-400 transition cursor-pointer">Reset All</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'focusypt_v4_state';
+    const SUBJECT_COLORS = [
+      '#f97316', // Warm Orange
+      '#eab308', // Ochre Gold
+      '#ef4444', // Terracotta Red
+      '#10b981', // Forest Sage
+      '#8b5cf6', // Deep Violet
+      '#ec4899', // Berry Rose
+      '#3b82f6', // Cobalt Blue
+    ];
+
+    const TRACK_NAMES = {
+      lofi: 'Lo-Fi Rhodes Chords',
+      piano: 'Ambient Piano Drift',
+      pad: 'Deep Focus Synth Pad',
+      binaural: 'Binaural Alpha Wave',
+    };
+
+    const BREAK_ICONS = {
+      utensils: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3v7"/></svg>',
+      droplets: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05zM12.56 6.6A10.97 10.97 0 0014 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 01-11.91 4.97"/></svg>',
+      coffee: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8h1a4 4 0 110 8h-1M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8zM6 2v3M10 2v3M14 2v3"/></svg>',
+      activity: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+      more: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
+      tag: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>',
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function hexToRgb(hex) {
+      const clean = (hex || '#f97316').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean.padEnd(6, '0');
+      const num = parseInt(full, 16);
+      return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+    }
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function getCurrentSlotKey() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(Math.floor(d.getMinutes() / 10) * 10).padStart(2, '0')}`;
+    }
+    function formatHMS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function formatMS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function formatCompactDuration(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      if (s < 60) return { val: String(s), unit: 'sec' };
+      const mins = Math.floor(s / 60);
+      if (mins < 60) return { val: String(mins), unit: 'min' };
+      const hrs = Math.floor(mins / 60), rem = mins % 60;
+      return { val: rem > 0 ? `${hrs}h ${rem}m` : `${hrs}h`, unit: 'today' };
+    }
+    function formatShortMinutes(mins) {
+      if (!mins || mins <= 0) return '';
+      const h = Math.floor(mins / 60), m = mins % 60;
+      if (h > 0 && m > 0) return `${h}h ${m}m`;
+      if (h > 0) return `${h}h`;
+      return `${m}m`;
+    }
+    function buildSmoothCloverPath(cx, cy, baseR, amp, lobes, steps) {
+      let d = '';
+      for (let i = 0; i < steps; i++) {
+        const theta = (i / steps) * Math.PI * 2 - Math.PI / 2;
+        const r = baseR + amp * Math.cos(lobes * theta);
+        d += (i === 0 ? `M${(cx + r * Math.cos(theta)).toFixed(2)} ${(cy + r * Math.sin(theta)).toFixed(2)}` : `L${(cx + r * Math.cos(theta)).toFixed(2)} ${(cy + r * Math.sin(theta)).toFixed(2)}`);
+      }
+      return d + 'Z';
+    }
+    function hydrateCloverLogos() {
+      const d = buildSmoothCloverPath(50, 50, 41.2, 5.2, 8, 128);
+      document.querySelectorAll('.clover-path').forEach(p => p.setAttribute('d', d));
+    }
+
+    function createInitialState() {
+      const todayKey = getTodayKey();
+      return {
+        userName: 'Student',
+        brandName: 'YPT Web',
+        region: 'GLOBAL',
+        joinedAt: todayKey,
+        showSplashOnLoad: true,
+        breakPromptEnabled: true,
+        breakMinSeconds: 3,
+        zenRingMode: 'hour',
+        showZenClock: true,
+        clock24h: false,
+        timerFont: 'DM Sans',
+        showCursor: true,
+        cursorFollowSubject: true,
+        showCanvas: true,
+        reduceMotion: false,
+        completionChime: true,
+        dailyGoalMinutes: 360,
+        mode: 'stopwatch',
+        pomodoroMinutes: 25,
+        activeSubjectId: 'subj_maths',
+        subjectsTab: 'active',
+        todoFilter: 'all',
+        sessionsToday: 0,
+        audioVolume: 50,
+        lastDate: todayKey,
+        history: {},
+        timeline: {},
+        subjects: [
+          { id: 'subj_maths', name: 'Maths', color: '#f97316', secondsToday: 0, archived: false },
+          { id: 'subj_physics', name: 'Physics', color: '#eab308', secondsToday: 0, archived: false },
+          { id: 'subj_chem', name: 'Chemistry', color: '#10b981', secondsToday: 0, archived: false },
+        ],
+        todos: [
+          { id: 'todo_1', text: 'Complete Integration practice sheet', subjectId: 'subj_maths', done: false },
+          { id: 'todo_2', text: 'Revise Electrostatics formulas', subjectId: 'subj_physics', done: false },
+        ],
+        breakTags: [
+          { id: 'bt_meals', label: 'Meals', icon: 'utensils' },
+          { id: 'bt_bath', label: 'Bathroom', icon: 'droplets' },
+          { id: 'bt_rest', label: 'Rest', icon: 'coffee' },
+          { id: 'bt_exercise', label: 'Exercise', icon: 'activity' },
+          { id: 'bt_other', label: 'Other', icon: 'more' },
+        ],
+        breakLogs: [],
+      };
+    }
+
+function loadState() {
+      const defaults = createInitialState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        const todayKey = getTodayKey();
+        const merged = {
+          ...defaults, ...parsed,
+          joinedAt: parsed.joinedAt || todayKey,
+          history: (parsed.history && typeof parsed.history === 'object') ? parsed.history : {},
+          timeline: (parsed.timeline && typeof parsed.timeline === 'object') ? parsed.timeline : {},
+          subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : defaults.subjects,
+          todos: Array.isArray(parsed.todos) ? parsed.todos : defaults.todos,
+          breakTags: Array.isArray(parsed.breakTags) && parsed.breakTags.length ? parsed.breakTags : defaults.breakTags,
+          breakLogs: Array.isArray(parsed.breakLogs) ? parsed.breakLogs : [],
+        };
+        if (merged.lastDate !== todayKey) {
+          if (merged.lastDate) {
+            const prevMins = Math.floor(merged.subjects.reduce((a, s) => a + (s.secondsToday || 0), 0) / 60);
+            if (prevMins > 0) merged.history[merged.lastDate] = prevMins;
+          }
+          merged.subjects = merged.subjects.map(s => ({ ...s, secondsToday: 0 }));
+          merged.sessionsToday = 0; merged.breakLogs = []; merged.timeline = {}; merged.lastDate = todayKey;
+        }
+        return merged;
+      } catch (e) { return defaults; }
+    }
+   function saveState() {
+      try {
+        state.lastDate = getTodayKey();
+        state.history[state.lastDate] = Math.floor(getTotalTodaySeconds() / 60);
+        if (!state.subjectHistory || typeof state.subjectHistory !== 'object') state.subjectHistory = {};
+        const subjSnap = {};
+        state.subjects.forEach(s => {
+          const secs = (isRunning && s.id === state.activeSubjectId)
+            ? baseSubjSeconds + getCurrentRunElapsed()
+            : (s.secondsToday || 0);
+          if (secs > 0) subjSnap[s.name] = { mins: Math.floor(secs / 60), color: s.color || '#f97316' };
+        });
+        state.subjectHistory[state.lastDate] = subjSnap;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let isRunning = false, runStartTs = null, baseSessionSeconds = 0, baseSubjSeconds = 0;
+    let breakStartTs = Date.now(), baseBreakSeconds = 0, pendingBreakDuration = 0;
+    let isEditingBreakTags = false, selectedModalColor = SUBJECT_COLORS[0];
+    let resetTodayArmed = false, resetAllArmed = false;
+    let miniSwRunning = false, miniSwStartTs = null, miniSwBaseSeconds = 0, miniSwLaps = [];
+
+    const getCurrentRunElapsed = () => (!isRunning || runStartTs === null) ? 0 : Math.max(0, Math.floor((Date.now() - runStartTs) / 1000));
+    const getLiveSessionSeconds = () => baseSessionSeconds + getCurrentRunElapsed();
+    const getLiveBreakSeconds = () => (isRunning || breakStartTs === null) ? baseBreakSeconds : baseBreakSeconds + Math.max(0, Math.floor((Date.now() - breakStartTs) / 1000));
+    const getLiveMiniSwSeconds = () => (!miniSwRunning || miniSwStartTs === null) ? miniSwBaseSeconds : miniSwBaseSeconds + Math.max(0, Math.floor((Date.now() - miniSwStartTs) / 1000));
+
+function getSlotKeyForDate(d) {
+      return `${String(d.getHours()).padStart(2, '0')}:${String(Math.floor(d.getMinutes() / 10) * 10).padStart(2, '0')}`;
+    }
+
+    function addTimelineSeconds(slotKey, subjId, seconds) {
+      if (!slotKey || !subjId || seconds <= 0) return;
+      const cur = state.timeline[slotKey];
+      const next = (cur && typeof cur === 'object')
+        ? { subjectId: subjId, seconds: Math.min(600, (cur.seconds || 0) + seconds) }
+        : { subjectId: subjId, seconds: Math.min(600, seconds) };
+      state.timeline[slotKey] = next;
+    }
+
+    function addTimelineRange(startMs, endMs, subjId) {
+      if (!subjId || endMs <= startMs) return;
+      let cursor = startMs;
+      while (cursor < endMs) {
+        const d = new Date(cursor);
+        const slotEnd = new Date(d);
+        slotEnd.setMinutes(Math.floor(d.getMinutes() / 10) * 10 + 10, 0, 0);
+        const chunkEnd = Math.min(endMs, slotEnd.getTime());
+        addTimelineSeconds(getSlotKeyForDate(d), subjId, (chunkEnd - cursor) / 1000);
+        cursor = chunkEnd;
+      }
+    }	
+    function commitActiveRun(keepRunning = true) {
+      const elapsed = getCurrentRunElapsed(), subj = getActiveSubject();
+      if (elapsed > 0 && subj) {
+        subj.secondsToday = baseSubjSeconds + elapsed;
+        baseSubjSeconds = subj.secondsToday;
+        baseSessionSeconds += elapsed;
+      }
+      runStartTs = (keepRunning && isRunning) ? Date.now() : null;
+    }
+    function syncBaseSubjSeconds() {
+      const s = getActiveSubject();
+      baseSubjSeconds = s ? (s.secondsToday || 0) : 0;
+    }
+
+    // ENHANCED WEB AUDIO STUDY MUSIC
+    let audioCtx = null, masterGain = null, compressor = null, currentSound = null, musicInterval = null, activeAudioNodes = [];
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-18, audioCtx.currentTime);
+        compressor.knee.setValueAtTime(12, audioCtx.currentTime);
+        compressor.ratio.setValueAtTime(4, audioCtx.currentTime);
+        compressor.attack.setValueAtTime(0.01, audioCtx.currentTime);
+        compressor.release.setValueAtTime(0.2, audioCtx.currentTime);
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = (state.audioVolume / 100) * 0.95;
+        masterGain.connect(compressor);
+        compressor.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function stopStudyMusic() {
+      if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
+      activeAudioNodes.forEach(n => { try { if (n.stop) n.stop(); if (n.disconnect) n.disconnect(); } catch (e) {} });
+      activeAudioNodes = []; currentSound = null;
+     const ytMount = document.getElementById('ytPlayerMount');
+      if (ytMount) ytMount.innerHTML = '';
+      const ytWrap = document.getElementById('ytPlayerWrap');
+      if (ytWrap) ytWrap.classList.add('hidden');
+      updateAudioUI();
+    }
+    function playWarmNote(freq, startTime, duration, volume, type = 'sine', cutoff = 1600) {
+      if (!audioCtx || !masterGain) return;
+      const osc = audioCtx.createOscillator(), osc2 = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain(), g2 = audioCtx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, startTime);
+      osc2.type = 'sine'; osc2.frequency.setValueAtTime(freq * 2, startTime);
+      filter.type = 'lowpass'; filter.frequency.setValueAtTime(cutoff, startTime);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(300, cutoff * 0.4), startTime + duration);
+      g2.gain.value = 0.22;
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(volume, startTime + Math.min(0.14, duration * 0.14));
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      osc.connect(filter); osc2.connect(g2); g2.connect(filter); filter.connect(gain); gain.connect(masterGain);
+      osc.start(startTime); osc2.start(startTime);
+      osc.stop(startTime + duration + 0.05); osc2.stop(startTime + duration + 0.05);
+    }
+    function startStudyMusic(track) {
+      if (currentSound === track) { stopStudyMusic(); return; }
+      stopStudyMusic(); ensureAudioContext(); currentSound = track;
+      if (track === 'lofi') {
+        const chords = [[261.63,329.63,392,493.88,587.33],[220,261.63,329.63,392,493.88],[293.66,349.23,440,523.25,659.25],[196,293.66,349.23,440,523.25]];
+        let step = 0;
+        const play = () => { if (currentSound !== 'lofi') return; const now = audioCtx.currentTime; chords[step % chords.length].forEach((f, i) => playWarmNote(f * 0.5, now + i * 0.06, 3.6, 0.24, 'triangle', 1200)); step++; };
+        play(); musicInterval = setInterval(play, 3600);
+      } else if (track === 'piano') {
+        const scale = [261.63,293.66,329.63,392,440,523.25,587.33,659.25];
+        const play = () => { if (currentSound !== 'piano') return; const now = audioCtx.currentTime; playWarmNote(scale[Math.floor(Math.random()*scale.length)], now, 3.2, 0.34, 'sine', 1600); if (Math.random() > 0.4) playWarmNote(scale[Math.floor(Math.random()*4)] * 0.5, now + 0.3, 3.8, 0.22, 'sine', 950); };
+        play(); musicInterval = setInterval(play, 1750);
+      } else if (track === 'pad') {
+        const roots = [130.81,110,146.83,123.47]; let idx = 0;
+        const play = () => { if (currentSound !== 'pad') return; const now = audioCtx.currentTime, r = roots[idx % roots.length]; [r, r*1.498, r*2, r*2.52].forEach(f => { const osc = audioCtx.createOscillator(), flt = audioCtx.createBiquadFilter(), gn = audioCtx.createGain(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(f, now); flt.type = 'lowpass'; flt.frequency.setValueAtTime(340, now); flt.frequency.linearRampToValueAtTime(780, now + 3); flt.frequency.linearRampToValueAtTime(340, now + 6.5); gn.gain.setValueAtTime(0.0001, now); gn.gain.linearRampToValueAtTime(0.14, now + 1.5); gn.gain.linearRampToValueAtTime(0.0001, now + 6.8); osc.connect(flt); flt.connect(gn); gn.connect(masterGain); osc.start(now); osc.stop(now + 7); }); idx++; };
+        play(); musicInterval = setInterval(play, 6000);
+      } else if (track === 'binaural') {
+        const l = audioCtx.createOscillator(), r = audioCtx.createOscillator(), sub = audioCtx.createOscillator();
+        const lp = audioCtx.createStereoPanner(), rp = audioCtx.createStereoPanner(), g = audioCtx.createGain(), sg = audioCtx.createGain();
+        l.type = 'sine'; l.frequency.value = 200; r.type = 'sine'; r.frequency.value = 210; sub.type = 'sine'; sub.frequency.value = 100;
+        lp.pan.value = -0.85; rp.pan.value = 0.85; g.gain.value = 0.30; sg.gain.value = 0.16;
+        l.connect(lp).connect(g); r.connect(rp).connect(g); sub.connect(sg).connect(masterGain); g.connect(masterGain);
+        l.start(); r.start(); sub.start(); activeAudioNodes.push(l, r, sub, lp, rp, g, sg);
+      }
+      updateAudioUI();
+    }
+    function playCompletionChime() {
+      try { ensureAudioContext(); const now = audioCtx.currentTime; playWarmNote(523.25, now, 1.4, 0.34, 'sine', 2600); playWarmNote(659.25, now+0.18, 1.6, 0.30, 'sine', 2800); playWarmNote(783.99, now+0.36, 2.0, 0.28, 'sine', 3000); } catch (e) {}
+    }
+    function setVolume(val) {
+      const v = Math.max(0, Math.min(100, Number(val)));
+      state.audioVolume = v;
+      if (masterGain && audioCtx) masterGain.gain.setTargetAtTime((v / 100) * 0.95, audioCtx.currentTime, 0.05);
+      const fillBg = `linear-gradient(to right, var(--subject-color, #f97316) ${v}%, rgba(255, 255, 255, 0.14) ${v}%)`;
+      ['audioVolumeSlider', 'zenVolumeSlider'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (Number(el.value) !== v) el.value = v;
+        el.style.background = fillBg;
+      });
+      ['volumeLabel', 'zenVolumeLabel'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = `${v}%`;
+      });
+      saveState();
+    }
+    function updateAudioUI() {
+      document.getElementById('audioIndicatorDot').classList.toggle('hidden', !currentSound);
+      const np = document.getElementById('audioNowPlaying'), eq = document.getElementById('audioEqBars');
+      if (np) np.textContent = currentSound ? (TRACK_NAMES[currentSound] || currentSound) : 'Study Music';
+      if (eq) eq.classList.toggle('hidden', !currentSound);
+      document.querySelectorAll('.sound-opt').forEach(btn => {
+        const active = btn.dataset.sound === currentSound;
+        const pill = btn.querySelector('.sound-pill');
+        if (pill) { pill.textContent = active ? 'PLAYING' : 'OFF'; pill.style.color = active ? 'var(--subject-color, #f97316)' : ''; }
+        btn.style.borderColor = active ? 'var(--subject-color, #f97316)' : '';
+      });
+      document.getElementById('zenMusicActiveDot').classList.toggle('hidden', !currentSound);
+      document.querySelectorAll('.zen-sound-btn').forEach(btn => {
+        const val = btn.dataset.zenSound, active = (val === 'off' && !currentSound) || val === currentSound;
+        const st = btn.querySelector('.zen-sound-status');
+        if (st) { st.textContent = (val !== 'off' && active) ? 'PLAYING' : (val === 'off' ? '' : 'OFF'); st.style.color = (val !== 'off' && active) ? 'var(--subject-color, #f97316)' : ''; }
+        btn.style.borderColor = (val !== 'off' && active) ? 'var(--subject-color, #f97316)' : '';
+      });
+    }
+
+    function getActiveSubject() {
+      let s = state.subjects.find(x => x.id === state.activeSubjectId && !x.archived);
+      if (!s) { s = state.subjects.find(x => !x.archived) || null; if (s) state.activeSubjectId = s.id; }
+      return s;
+    }
+    function getTotalTodaySeconds() {
+      const liveSubj = getActiveSubject(), runElapsed = getCurrentRunElapsed();
+      return state.subjects.reduce((acc, s) => acc + ((isRunning && liveSubj && s.id === liveSubj.id) ? (baseSubjSeconds + runElapsed) : (s.secondsToday || 0)), 0);
+    }
+
+    function applySettingsToDOM() {
+      const fontMap = { 'DM Sans': "'DM Sans', 'Inter', system-ui, sans-serif", 'Inter': "'Inter', system-ui, sans-serif", 'Plus Jakarta Sans': "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif", 'Outfit': "'Outfit', 'Inter', system-ui, sans-serif" };
+      document.documentElement.style.setProperty('--timer-font', fontMap[state.timerFont] || fontMap['DM Sans']);
+      document.body.classList.toggle('no-cursor', !state.showCursor);
+      document.body.classList.toggle('no-canvas', !state.showCanvas);
+      document.body.classList.toggle('reduce-motion', !!state.reduceMotion);
+      const brand = (state.brandName || 'YPT Web').trim() || 'YPT Web';
+      const user = (state.userName || 'Student').trim() || 'Student';
+      const region = (state.region || 'GLOBAL').trim() || 'GLOBAL';
+      const joined = state.joinedAt || getTodayKey();
+      document.getElementById('headerUserName').textContent = user;
+      document.getElementById('headerBrandBadge').textContent = brand;
+      document.getElementById('headerUserMeta').textContent = `Local · ${region} · joined ${joined}`;
+      document.getElementById('splashBrandTitle').textContent = brand;
+      document.title = `${brand} — Study Timer & Tracker`;
+      document.getElementById('zenClock').classList.toggle('!hidden', !state.showZenClock);
+    }
+    function applySubjectTheme() {
+      const subj = getActiveSubject(), color = subj ? (subj.color || '#f97316') : '#f97316', rgb = hexToRgb(color);
+      document.documentElement.style.setProperty('--subject-color', color);
+      document.documentElement.style.setProperty('--subject-rgb', rgb);
+      document.documentElement.style.setProperty('--cursor-rgb', state.cursorFollowSubject ? rgb : '249, 115, 22');
+      document.getElementById('zenGlowOrb').style.background = `radial-gradient(circle, rgba(${rgb}, 0.28) 0%, transparent 66%)`;
+      document.getElementById('zenRingArc').setAttribute('stroke', color);
+    }
+    function showToast(msg) {
+      const c = document.getElementById('toastContainer'), el = document.createElement('div');
+      el.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#161b18] border border-white/[0.12] text-ypt-text text-xs font-medium shadow-2xl transition-all duration-300 opacity-0 translate-y-2';
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--subject-color, #f97316);"></span><span>${escapeHtml(msg)}</span>`;
+      c.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => { el.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => el.remove(), 320); }, 2800);
+    }
+
+    // TIMER ENGINE
+    function startStudySession(skipBreakModal = false) {
+      const subj = getActiveSubject();
+      if (!subj) { showToast('Add a subject first to start studying.'); return; }
+      const currentBreak = getLiveBreakSeconds();
+      if (!skipBreakModal && state.breakPromptEnabled && currentBreak >= (Number(state.breakMinSeconds) || 3)) {
+        pendingBreakDuration = currentBreak; baseBreakSeconds = currentBreak; breakStartTs = null;
+        openBreakTagModal(currentBreak); return;
+      }
+      syncBaseSubjSeconds(); isRunning = true; runStartTs = Date.now(); baseBreakSeconds = 0; breakStartTs = null;
+    showToast(`Started studying "${subj.name}".`);
+      renderTimers(); renderSubjects(); renderTimeline();
+    }
+    function pauseStudySession(logFinish = false) {
+      if (isRunning) { commitActiveRun(false); isRunning = false; breakStartTs = Date.now(); baseBreakSeconds = 0; }
+      if (logFinish && baseSessionSeconds > 0) { state.sessionsToday = (state.sessionsToday || 0) + 1; baseSessionSeconds = 0; showToast('Session saved! Great focus.'); }
+      saveState(); renderAll();
+    }
+    function switchActiveSubject(newId) {
+      if (!newId || newId === state.activeSubjectId) return;
+      const target = state.subjects.find(x => x.id === newId && !x.archived);
+      if (!target) return;
+      if (isRunning) {
+        commitActiveRun(false);
+        if (baseSessionSeconds >= 5) state.sessionsToday = (state.sessionsToday || 0) + 1;
+        baseSessionSeconds = 0; state.activeSubjectId = newId; baseSubjSeconds = target.secondsToday || 0; runStartTs = Date.now();
+       showToast(`Switched to "${target.name}".`);
+      } else {
+        baseSessionSeconds = 0; state.activeSubjectId = newId; baseSubjSeconds = target.secondsToday || 0;
+      }
+      saveState(); renderAll();
+    }
+    function toggleStartPause() { if (isRunning) pauseStudySession(false); else startStudySession(false); }
+    function resetCurrentTimer() {
+      if (isRunning) { commitActiveRun(false); isRunning = false; breakStartTs = Date.now(); baseBreakSeconds = 0; }
+      baseSessionSeconds = 0; runStartTs = null; saveState(); renderTimers(); renderSubjects(); showToast('Session timer reset.');
+    }
+
+let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
+    function tickLoop() {
+      const nowTs = Date.now();
+      const prevTs = lastTickTs;
+      lastTickTs = nowTs;
+      if (isRunning) {
+        const liveSession = getLiveSessionSeconds(), subj = getActiveSubject();
+        if (subj) {
+          subj.secondsToday = baseSubjSeconds + getCurrentRunElapsed();
+          addTimelineRange(prevTs, nowTs, subj.id);
+        }
+
+        if (nowTs - lastLedgerRenderTs >= 2000) { lastLedgerRenderTs = nowTs; renderTimeline(); }
+        if (state.mode === 'pomodoro' && liveSession >= state.pomodoroMinutes * 60) {
+          if (subj) { subj.secondsToday = baseSubjSeconds + Math.max(0, state.pomodoroMinutes * 60 - baseSessionSeconds); baseSubjSeconds = subj.secondsToday; }
+          baseSessionSeconds = 0; runStartTs = null; isRunning = false; breakStartTs = Date.now(); baseBreakSeconds = 0;
+          state.sessionsToday = (state.sessionsToday || 0) + 1;
+          if (state.completionChime) playCompletionChime();
+          showToast(`Pomodoro (${state.pomodoroMinutes}m) complete!`); saveState(); renderAll(); return;
+        }
+        if (liveSession > 0 && liveSession - lastSavedSecMark >= 60) { lastSavedSecMark = liveSession; saveState(); }
+      }
+      if (miniSwRunning) renderMiniSw();
+      renderTimers();
+      const clockEl = document.getElementById('zenClock');
+      if (clockEl && state.showZenClock) clockEl.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !state.clock24h });
+    }
+
+    function renderAll() {
+      applySettingsToDOM(); applySubjectTheme();
+      renderHeaderAndStatus(); renderTimers(); renderSubjects(); renderTodos(); renderTimeline();
+      updateAudioUI(); renderMiniSw();
+    }
+    function renderHeaderAndStatus() {
+      document.getElementById('todayDateLabel').textContent = `TODAY · ${getTodayKey()}`;
+      const activeSubjs = state.subjects.filter(s => !s.archived);
+      document.getElementById('headerTodoBadge').textContent = String(state.todos.filter(t => !t.done).length);
+      document.getElementById('statSubjectsCount').textContent = String(activeSubjs.length);
+      document.getElementById('statSessionsCount').textContent = String(state.sessionsToday || 0);
+      const goalHrs = state.dailyGoalMinutes / 60;
+      document.getElementById('statGoalSub').textContent = `${Number.isInteger(goalHrs) ? goalHrs : goalHrs.toFixed(1)}h`;
+      const subj = getActiveSubject();
+      document.getElementById('heroSubjectTitle').textContent = subj ? subj.name : 'No subject';
+      document.getElementById('zenSubjectName').textContent = subj ? subj.name : 'No subject';
+      document.getElementById('zenSubjectDot').style.backgroundColor = subj ? subj.color : '#f97316';
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.style.backgroundColor = active ? 'var(--subject-color, #f97316)' : 'transparent';
+        btn.style.color = active ? '#0c0e0d' : '#a1a1aa';
+      });
+      const pomoBar = document.getElementById('pomoPresetBar');
+      pomoBar.classList.toggle('hidden', state.mode !== 'pomodoro');
+      pomoBar.classList.toggle('flex', state.mode === 'pomodoro');
+      document.querySelectorAll('.pomo-preset').forEach(btn => {
+        const active = Number(btn.dataset.pomo) === state.pomodoroMinutes;
+        btn.style.borderColor = active ? 'var(--subject-color, #f97316)' : 'rgba(255,255,255,0.07)';
+        btn.style.color = active ? 'var(--subject-color, #f97316)' : '';
+      });
+    }
+    function renderTimers() {
+      const subj = getActiveSubject(), color = subj ? (subj.color || '#f97316') : '#f97316', rgb = hexToRgb(color);
+      const liveSession = getLiveSessionSeconds(), liveBreak = getLiveBreakSeconds();
+      const totalTodaySec = getTotalTodaySeconds(), totalTodayMin = Math.floor(totalTodaySec / 60);
+      const subjTodaySec = subj ? (isRunning ? baseSubjSeconds + getCurrentRunElapsed() : (subj.secondsToday || 0)) : 0;
+      const subjTodayMin = Math.floor(subjTodaySec / 60);
+      const goalSec = Math.max(60, state.dailyGoalMinutes * 60), goalPct = Math.min(100, Math.round((totalTodaySec / goalSec) * 100));
+
+      document.getElementById('heroTotalMinutes').textContent = `${totalTodayMin}m`;
+      document.getElementById('statGoalPct').textContent = `${goalPct}%`;
+      const exactPct = Math.min(100, (totalTodaySec / goalSec) * 100);
+      document.getElementById('heroLinearProgress').style.width = totalTodaySec > 0 ? `${Math.max(2, exactPct).toFixed(1)}%` : '0%';
+
+      if (subj) {
+        const dur = formatCompactDuration(subjTodaySec);
+        const vEl = document.querySelector(`[data-subj-val="${subj.id}"]`), uEl = document.querySelector(`[data-subj-unit="${subj.id}"]`);
+        if (vEl) vEl.textContent = dur.val;
+        if (uEl) uEl.textContent = dur.unit;
+      }
+
+      let displayText = formatHMS(liveSession);
+      let zenProgress = state.zenRingMode === 'goal' ? Math.min(1, totalTodaySec / goalSec) : (state.zenRingMode === 'minute' ? Math.min(1, (liveSession % 60) / 60) : Math.min(1, (liveSession % 3600) / 3600));
+      if (state.mode === 'pomodoro') {
+        const target = state.pomodoroMinutes * 60;
+        displayText = formatHMS(Math.max(0, target - liveSession));
+        zenProgress = Math.min(1, liveSession / target);
+        document.getElementById('focusFaceModeTag').textContent = `Pomodoro · ${state.pomodoroMinutes}m`;
+        document.getElementById('zenModePillLabel').textContent = `Pomodoro (${state.pomodoroMinutes}m)`;
+        document.getElementById('zenModeSubTag').textContent = `Pomodoro · ${state.pomodoroMinutes}m`;
+      } else {
+        document.getElementById('focusFaceModeTag').textContent = 'Stopwatch';
+        document.getElementById('zenModePillLabel').textContent = 'Stopwatch';
+        document.getElementById('zenModeSubTag').textContent = 'Stopwatch';
+      }
+
+      document.getElementById('mainTimerDisplay').textContent = displayText;
+      document.getElementById('breakTimerDisplay').textContent = formatHMS(liveBreak);
+      document.getElementById('zenTimerDisplay').textContent = displayText;
+      document.getElementById('zenSubMetric').textContent = `${subj ? `${subj.name}: ${subjTodayMin}m · ` : ''}Today: ${totalTodayMin}m`;
+      document.getElementById('zenRingArc').setAttribute('stroke-dashoffset', String(741.42 * (1 - zenProgress)));
+
+      document.getElementById('startPauseLabel').textContent = isRunning ? 'Pause' : (liveSession > 0 ? 'Resume' : 'Start');
+      document.getElementById('zenPauseLabel').textContent = isRunning ? 'Pause' : (liveSession > 0 ? 'Resume' : 'Start');
+      document.getElementById('zenStatusLabel').textContent = isRunning ? 'Focusing' : (liveSession > 0 ? 'Paused' : 'Ready');
+
+      // Flip clock: front when focusing, back (break clock) when on a break
+      const flipCard = document.getElementById('clockFlipCard');
+      if (flipCard) flipCard.classList.toggle('is-break', !isRunning);
+      const focusLabel = document.getElementById('focusFaceLabel');
+      if (focusLabel) focusLabel.textContent = subj ? `FOCUSING · ${subj.name.toUpperCase()}` : 'FOCUSING';
+    }
+
+    function renderSubjects() {
+      const grid = document.getElementById('subjectsGrid');
+      const activeSubjs = state.subjects.filter(s => !s.archived), archivedSubjs = state.subjects.filter(s => s.archived);
+      document.getElementById('subjectsTotalBadge').textContent = String(activeSubjs.length);
+      document.querySelectorAll('.subj-tab-btn').forEach(btn => {
+        const isTab = btn.dataset.subjTab === state.subjectsTab;
+        btn.className = `subj-tab-btn px-3 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${isTab ? 'bg-ypt-elevated text-ypt-text' : 'text-ypt-muted hover:text-ypt-secondary'}`;
+      });
+      const list = state.subjectsTab === 'active' ? activeSubjs : archivedSubjs;
+      let html = '';
+      list.forEach(s => {
+        const dur = formatCompactDuration(s.secondsToday || 0);
+        const isStudyingThis = s.id === state.activeSubjectId && isRunning;
+        const col = s.color || '#f97316', rgb = hexToRgb(col);
+        html += `
+          <div class="subject-card ${isStudyingThis ? 'is-studying' : ''} rounded-xl overflow-hidden flex flex-col justify-between" style="--card-rgb: ${rgb};">
+            <div class="px-3.5 py-3 flex-1 cursor-pointer" data-select-subj="${s.id}">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${col};"></span>
+                  <span class="font-display text-[13px] font-bold text-ypt-text truncate">${escapeHtml(s.name)}</span>
+                </div>
+                <button type="button" data-edit-subj="${s.id}" title="Edit subject" class="p-1 rounded-md text-ypt-muted hover:text-ypt-text hover:bg-white/10 transition cursor-pointer">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M4 20h4l10.5-10.5a2.121 2.121 0 10-3-3L5 17v3z"/></svg>
+                </button>
+              </div>
+              <div class="flex items-baseline gap-1">
+                <span data-subj-val="${s.id}" class="tabular-nums-clean text-2xl font-bold text-ypt-text leading-none">${escapeHtml(dur.val)}</span>
+                <span data-subj-unit="${s.id}" class="text-[11px] text-ypt-muted">${escapeHtml(dur.unit)}</span>
+              </div>
+              <div class="text-[10px] text-ypt-muted mt-1">logged today</div>
+            </div>
+            ${state.subjectsTab === 'active'
+              ? `<button type="button" data-action-subj="${s.id}" class="w-full py-2 text-[11px] font-semibold border-t border-white/[0.06] transition cursor-pointer" style="${isStudyingThis ? `background-color: rgba(${rgb}, 0.14); color: ${col};` : 'background-color: rgba(255,255,255,0.015); color: #a1a1aa;'}">${isStudyingThis ? 'Stop session' : 'Start session'}</button>`
+              : `<button type="button" data-unarchive-subj="${s.id}" class="w-full py-2 text-[11px] font-semibold border-t border-white/[0.06] bg-white/[0.015] text-ypt-secondary hover:text-ypt-text cursor-pointer">Restore subject</button>`}
+          </div>`;
+      });
+      if (!list.length) html = `<div class="col-span-full text-center text-xs text-ypt-muted py-10">${state.subjectsTab === 'active' ? 'No subjects yet. Click + Add New Subject above.' : 'No archived subjects.'}</div>`;
+      grid.innerHTML = html;
+
+      const opts = '<option value="">No Tag</option>' + activeSubjs.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+      const qSel = document.getElementById('quickTodoSubject'), dSel = document.getElementById('drawerTodoSubject');
+      const qp = qSel.value, dp = dSel.value; qSel.innerHTML = opts; dSel.innerHTML = opts; qSel.value = qp; dSel.value = dp;
+
+      const zenStack = document.getElementById('zenSubjectStack');
+      if (zenStack) {
+        zenStack.innerHTML = activeSubjs.map(s => {
+          const isCurr = s.id === state.activeSubjectId, col = s.color || '#f97316';
+          return `<button type="button" data-zen-switch-subj="${escapeHtml(s.id)}" class="m3-item w-full px-3.5 py-2 text-left text-xs font-medium flex items-center justify-between gap-2 cursor-pointer" style="${isCurr ? `border-color: ${col};` : ''}"><span class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${col};"></span><span class="truncate text-ypt-text">${escapeHtml(s.name)}</span></span>${isCurr ? `<span class="text-[10px] font-bold" style="color: ${col};">ACTIVE</span>` : ''}</button>`;
+        }).join('');
+        zenStack.querySelectorAll('[data-zen-switch-subj]').forEach(btn => btn.addEventListener('click', () => switchActiveSubject(btn.dataset.zenSwitchSubj)));
+      }
+
+      grid.querySelectorAll('[data-edit-subj]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openSubjectModal(b.dataset.editSubj); }));
+      grid.querySelectorAll('[data-select-subj]').forEach(el => el.addEventListener('click', () => { if (state.subjectsTab === 'active') switchActiveSubject(el.dataset.selectSubj); }));
+      grid.querySelectorAll('[data-action-subj]').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
+        const id = b.dataset.actionSubj;
+        if (state.activeSubjectId === id && isRunning) pauseStudySession(true);
+        else { switchActiveSubject(id); if (!isRunning) startStudySession(false); }
+      }));
+      grid.querySelectorAll('[data-unarchive-subj]').forEach(b => b.addEventListener('click', () => {
+        const s = state.subjects.find(x => x.id === b.dataset.unarchiveSubj);
+        if (s) { s.archived = false; saveState(); renderAll(); showToast(`Restored "${s.name}".`); }
+      }));
+    }
+
+    function renderTimeline() {
+      const grid = document.getElementById('timelineGrid'), legend = document.getElementById('timelineLegend');
+      if (!grid) return;
+      const nowKey = getCurrentSlotKey();
+      const activeSubjs = state.subjects.filter(s => !s.archived);
+      legend.innerHTML = activeSubjs.slice(0, 5).map(s => `<span class="flex items-center gap-1.5 text-[11px] text-ypt-secondary"><span class="w-2.5 h-2.5 rounded-[3px]" style="background-color: ${s.color};"></span>${escapeHtml(s.name)}</span>`).join('');
+      let html = '';
+      for (let h = 6; h <= 23; h++) {
+        const hh = String(h).padStart(2, '0');
+        html += `<div class="text-right pr-1.5 text-[10px] tabular-nums-clean text-ypt-muted">${hh}:00</div>`;
+        for (let m = 0; m < 60; m += 10) {
+         const key = `${hh}:${String(m).padStart(2, '0')}`;
+          const entry = state.timeline[key];
+          const sId = (entry && typeof entry === 'object') ? entry.subjectId : entry;
+          const secs = (entry && typeof entry === 'object') ? (entry.seconds || 0) : (entry ? 600 : 0);
+          const pct = Math.min(100, Math.round((secs / 600) * 100));
+          const minsLabel = secs > 0 ? (secs < 60 ? `${Math.round(secs)}s` : `${(secs / 60).toFixed(1)}m`) : '';
+          const subj = sId ? state.subjects.find(x => x.id === sId) : null;
+          html += `<div title="${key}${subj ? ` · ${escapeHtml(subj.name)} (${minsLabel})` : ''}" class="tl-slot ${key === nowKey ? 'is-now' : ''}">${subj && pct > 0 ? `<div class="tl-slot-fill" style="width: ${pct}%; background-color: ${subj.color};"></div>` : ''}</div>`;
+        }
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderTodos() {
+      const qList = document.getElementById('quickTodoList'), qEmpty = document.getElementById('quickTodoEmpty');
+      const dList = document.getElementById('drawerTodoList'), dEmpty = document.getElementById('drawerTodoEmpty');
+      const pending = state.todos.filter(t => !t.done), done = state.todos.filter(t => t.done);
+      document.getElementById('quickPendingCount').textContent = `${pending.length} pending`;
+      document.getElementById('headerTodoBadge').textContent = String(pending.length);
+      document.getElementById('drawerTodoStats').textContent = `${pending.length} pending · ${done.length} completed`;
+
+      const row = (t) => {
+        const subj = state.subjects.find(s => s.id === t.subjectId), col = subj ? (subj.color || '#f97316') : null;
+        return `<li class="m3-item flex items-center justify-between gap-2.5 px-3.5 py-2.5">
+          <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+            <input type="checkbox" data-toggle-todo="${escapeHtml(t.id)}" class="custom-check" ${t.done ? 'checked' : ''} />
+            <span class="text-xs sm:text-sm truncate ${t.done ? 'line-through text-ypt-muted' : 'text-ypt-text'}">${escapeHtml(t.text)}</span>
+          </label>
+          <div class="flex items-center gap-2 shrink-0">
+            ${subj ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold" style="background-color: rgba(${hexToRgb(col)}, 0.16); border: 1px solid rgba(${hexToRgb(col)}, 0.35); color: ${col};">${escapeHtml(subj.name)}</span>` : ''}
+            <button type="button" data-del-todo="${escapeHtml(t.id)}" class="text-ypt-muted hover:text-ypt-text text-xs px-1 cursor-pointer">✕</button>
+          </div>
+        </li>`;
+      };
+      const qItems = state.todos.slice(0, 5);
+      qList.innerHTML = qItems.map(row).join(''); qEmpty.classList.toggle('hidden', qItems.length > 0);
+      document.querySelectorAll('.todo-filter-btn').forEach(btn => {
+        const active = btn.dataset.todoFilter === state.todoFilter;
+        btn.className = `todo-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${active ? 'bg-ypt-elevated text-ypt-text' : 'text-ypt-muted hover:text-ypt-secondary'}`;
+      });
+      const filtered = state.todoFilter === 'pending' ? pending : (state.todoFilter === 'done' ? done : state.todos);
+      dList.innerHTML = filtered.map(row).join(''); dEmpty.classList.toggle('hidden', filtered.length > 0);
+      [qList, dList].forEach(ul => {
+        ul.querySelectorAll('[data-toggle-todo]').forEach(cb => cb.addEventListener('change', () => {
+          const item = state.todos.find(x => x.id === cb.dataset.toggleTodo);
+          if (item) { item.done = cb.checked; saveState(); renderTodos(); }
+        }));
+        ul.querySelectorAll('[data-del-todo]').forEach(b => b.addEventListener('click', () => {
+          state.todos = state.todos.filter(x => x.id !== b.dataset.delTodo); saveState(); renderTodos();
+        }));
+      });
+    }
+
+    function renderMiniSw() {
+      document.getElementById('miniSwDisplay').textContent = formatMS(getLiveMiniSwSeconds());
+      document.getElementById('miniSwPlayIcon').classList.toggle('hidden', miniSwRunning);
+      document.getElementById('miniSwPauseIcon').classList.toggle('hidden', !miniSwRunning);
+      const lapsEl = document.getElementById('miniSwLaps');
+      lapsEl.classList.toggle('hidden', miniSwLaps.length === 0);
+      lapsEl.innerHTML = miniSwLaps.map((sec, i) => `<span class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08] text-[10px] tabular-nums-clean text-ypt-secondary">#${miniSwLaps.length - i} <strong class="text-ypt-text ml-1">${formatMS(sec)}</strong></span>`).join('');
+    }
+
+    function openBreakTagModal(dur) {
+      document.getElementById('breakModalSubtitle').textContent = `You were on a break for ${formatHMS(dur)} — what was it for?`;
+      isEditingBreakTags = false; document.getElementById('breakTagEditor').classList.add('hidden');
+      renderBreakTagsGrid(); document.getElementById('breakTagModal').classList.remove('hidden');
+    }
+    const closeBreakTagModal = () => document.getElementById('breakTagModal').classList.add('hidden');
+    function renderBreakTagsGrid() {
+      const grid = document.getElementById('breakTagsGrid');
+      grid.innerHTML = state.breakTags.map(t => `<button type="button" data-pick-break="${escapeHtml(t.id)}" class="rounded-2xl bg-ypt-elevated hover:bg-white/[0.09] border border-white/[0.08] hover:border-ypt-orange/50 p-4 flex flex-col items-center gap-2 text-ypt-secondary hover:text-ypt-text transition cursor-pointer"><span>${BREAK_ICONS[t.icon] || BREAK_ICONS.tag}</span><span class="text-xs font-medium">${escapeHtml(t.label)}</span></button>`).join('');
+      grid.querySelectorAll('[data-pick-break]').forEach(b => b.addEventListener('click', () => {
+        const tag = state.breakTags.find(x => x.id === b.dataset.pickBreak);
+        if (tag) {
+          state.breakLogs.unshift({ label: tag.label, icon: tag.icon, durationSec: pendingBreakDuration, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+          state.breakLogs = state.breakLogs.slice(0, 30); saveState();
+        }
+        closeBreakTagModal(); startStudySession(true);
+      }));
+      const ed = document.getElementById('editableBreakTagsList');
+      ed.innerHTML = state.breakTags.map(t => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] text-ypt-text">${escapeHtml(t.label)}${state.breakTags.length > 1 ? `<button type="button" data-rm-btag="${escapeHtml(t.id)}" class="text-ypt-muted hover:text-red-400 cursor-pointer">✕</button>` : ''}</span>`).join('');
+      ed.querySelectorAll('[data-rm-btag]').forEach(b => b.addEventListener('click', () => { state.breakTags = state.breakTags.filter(t => t.id !== b.dataset.rmBtag); saveState(); renderBreakTagsGrid(); }));
+    }
+
+    function openSubjectModal(id) {
+      const m = document.getElementById('subjectModal'), ti = document.getElementById('subjectModalTitle'), inp = document.getElementById('editSubjectId'), ni = document.getElementById('subjectNameInput'), db = document.getElementById('deleteSubjectBtn');
+      if (id) {
+        const s = state.subjects.find(x => x.id === id); if (!s) return;
+        ti.textContent = 'Edit Subject'; inp.value = s.id; ni.value = s.name; selectedModalColor = s.color || SUBJECT_COLORS[0];
+        db.classList.remove('hidden');
+      } else {
+        ti.textContent = 'Add New Subject'; inp.value = ''; ni.value = ''; selectedModalColor = SUBJECT_COLORS[state.subjects.length % SUBJECT_COLORS.length];
+        db.classList.add('hidden');
+      }
+      renderColorSwatches(); m.classList.remove('hidden'); setTimeout(() => ni.focus(), 40);
+    }
+    function renderColorSwatches() {
+      const w = document.getElementById('subjectColorSwatches');
+      w.innerHTML = SUBJECT_COLORS.map(c => `<button type="button" data-swatch="${c}" class="w-7 h-7 rounded-full transition cursor-pointer ${c.toLowerCase() === selectedModalColor.toLowerCase() ? 'ring-2 ring-white ring-offset-2 ring-offset-[#131715] scale-110' : 'hover:scale-105 opacity-85'}" style="background-color: ${c};"></button>`).join('');
+      w.querySelectorAll('[data-swatch]').forEach(b => b.addEventListener('click', () => { selectedModalColor = b.dataset.swatch; renderColorSwatches(); }));
+    }
+
+    // MONTHLY CALENDAR MODAL
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth();
+    let calSelectedKey = getTodayKey();
+
+function updateCalSelectedBar(dateKey, mins) {
+      calSelectedKey = dateKey;
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const isToday = dateKey === getTodayKey();
+      const label = dt.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('calSelectedDate').textContent = isToday ? `${label} (Today)` : label;
+      document.getElementById('calSelectedMinutes').textContent = mins > 0 ? formatShortMinutes(mins) : '0 min';
+
+      const subjWrap = document.getElementById('calSelectedSubjects');
+      if (subjWrap) {
+        let entries = [];
+        if (isToday) {
+          state.subjects.forEach(s => {
+            const secs = (isRunning && s.id === state.activeSubjectId)
+              ? baseSubjSeconds + getCurrentRunElapsed()
+              : (s.secondsToday || 0);
+            if (secs > 0) entries.push({ name: s.name, mins: Math.max(1, Math.floor(secs / 60)), color: s.color || '#f97316' });
+          });
+        } else if (state.subjectHistory && state.subjectHistory[dateKey]) {
+          entries = Object.entries(state.subjectHistory[dateKey]).map(([name, info]) => ({
+            name, mins: info.mins || 0, color: info.color || '#f97316',
+          })).filter(e => e.mins > 0);
+        }
+        subjWrap.innerHTML = entries.length
+          ? entries.map(e => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-ypt-text tabular-nums-clean"><span class="w-2 h-2 rounded-full" style="background-color:${escapeHtml(e.color)};"></span>${escapeHtml(e.name)} <strong class="text-white">${formatShortMinutes(e.mins)}</strong></span>`).join('')
+          : '<span class="text-ypt-muted">No subject breakdown logged for this day.</span>';
+      }
+
+     document.querySelectorAll('#calMonthGrid [data-cal-date]').forEach(el => {
+        el.classList.toggle('is-selected', el.dataset.calDate === dateKey);
+      });
+    }
+
+    function renderCalendarMonth() {
+      const titleEl = document.getElementById('calMonthTitle');
+      const grid = document.getElementById('calMonthGrid');
+      const todayKey = getTodayKey();
+      const today = new Date();
+      const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const totalTodayMin = Math.floor(getTotalTodaySeconds() / 60);
+
+      const monthDate = new Date(calViewYear, calViewMonth, 1);
+      titleEl.textContent = monthDate.toLocaleDateString('en', { month: 'long', year: 'numeric' });
+
+      // Calculate daily streak
+      let streak = 0;
+      for (let i = 0; i < 365; i++) {
+        const dt = new Date(todayMidnight);
+        dt.setDate(todayMidnight.getDate() - i);
+        const k = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        const mins = (i === 0) ? totalTodayMin : (state.history[k] || 0);
+        if (mins > 0) streak++;
+        else if (i > 0) break;
+      }
+      document.getElementById('calStreak').textContent = `${streak}d`;
+
+      const firstDayOfWeek = monthDate.getDay();
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < firstDayOfWeek; i++) html += '<div></div>';
+
+      let selectedMins = 0, monthTotalMins = 0, bestMins = 0, bestDay = null;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const cellDate = new Date(calViewYear, calViewMonth, day);
+        const isFuture = cellDate > todayMidnight;
+        const isToday = key === todayKey;
+        const mins = isToday ? totalTodayMin : (state.history[key] || 0);
+        if (key === calSelectedKey) selectedMins = mins;
+        monthTotalMins += mins;
+        if (mins > bestMins) { bestMins = mins; bestDay = day; }
+
+        const heatStyle = !isToday && mins > 0
+          ? `background: linear-gradient(180deg, rgba(249,115,22,${mins >= 180 ? 0.34 : mins >= 60 ? 0.22 : 0.14}) 0%, rgba(16,20,18,0.95) 100%); border-color: rgba(249,115,22,0.38);`
+          : '';
+
+        html += `
+          <button type="button" data-cal-date="${key}" data-cal-mins="${mins}"
+            class="cal-day-cell ${isToday ? 'is-today' : ''} ${key === calSelectedKey ? 'is-selected' : ''} h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center leading-tight cursor-pointer ${isFuture ? 'opacity-35' : ''}"
+            style="${heatStyle}">
+            <span class="tabular-nums-clean text-xs font-bold ${isToday ? 'text-ypt-orange' : (isFuture ? 'text-ypt-muted' : 'text-white')}">${day}</span>
+            ${mins > 0
+              ? `<span class="tabular-nums-clean text-[9px] font-semibold text-ypt-orange mt-0.5">${formatShortMinutes(mins)}</span>`
+              : (isToday ? '<span class="w-1 h-1 rounded-full bg-ypt-orange mt-1"></span>' : '')}
+          </button>`;
+      }
+
+      document.getElementById('calMonthTotal').textContent = monthTotalMins > 0 ? formatShortMinutes(monthTotalMins) : '0m';
+      document.getElementById('calHighestDay').textContent = bestDay ? `${formatShortMinutes(bestMins)} (${bestDay})` : '—';
+
+      grid.innerHTML = html;
+      grid.querySelectorAll('[data-cal-date]').forEach(btn => {
+        btn.addEventListener('click', () => updateCalSelectedBar(btn.dataset.calDate, Number(btn.dataset.calMins)));
+      });
+
+      updateCalSelectedBar(calSelectedKey, selectedMins);
+    }
+
+    function openCalendarModal() {
+      const now = new Date();
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+      calSelectedKey = getTodayKey();
+      renderCalendarMonth();
+      document.getElementById('calendarModal').classList.remove('hidden');
+    }
+
+    // ZEN FOCUS MODE
+    const openZenFocus = () => {
+      document.getElementById('zenOverlay').classList.add('is-open');
+      renderTimers(); renderSubjects(); updateAudioUI(); tickLoop();
+    };
+    const closeZenFocus = () => document.getElementById('zenOverlay').classList.remove('is-open');
+
+    // SETTINGS MODAL
+   function openSettingsModal() {
+      document.getElementById('settingUserName').value = state.userName || 'Student';
+      document.getElementById('settingBrandName').value = state.brandName || 'YPT Web';
+      document.getElementById('settingRegion').value = state.region || 'GLOBAL';
+      document.getElementById('settingShowSplash').checked = state.showSplashOnLoad !== false;
+      document.getElementById('settingGoalHours').value = (state.dailyGoalMinutes / 60).toFixed(1).replace(/\.0$/, '');
+      document.getElementById('settingZenRingMode').value = state.zenRingMode || 'hour';
+      document.getElementById('settingBreakPrompt').checked = state.breakPromptEnabled !== false;
+      document.getElementById('settingBreakMinSec').value = String(state.breakMinSeconds || 3);
+      document.getElementById('settingShowZenClock').checked = state.showZenClock !== false;
+      document.getElementById('settingClock24h').checked = !!state.clock24h;
+      document.getElementById('settingTimerFont').value = state.timerFont || 'DM Sans';
+      document.getElementById('settingShowCursor').checked = state.showCursor !== false;
+      document.getElementById('settingCursorFollowSubject').checked = state.cursorFollowSubject !== false;
+      document.getElementById('settingShowCanvas').checked = state.showCanvas !== false;
+      document.getElementById('settingReduceMotion').checked = !!state.reduceMotion;
+      document.getElementById('settingCompletionChime').checked = state.completionChime !== false;
+      resetTodayArmed = false; resetAllArmed = false;
+      document.getElementById('resetTodayBtn').textContent = 'Reset Today';
+      document.getElementById('resetAllBtn').textContent = 'Reset All';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+    const closeSettingsModal = () => document.getElementById('settingsModal').classList.add('hidden');
+
+    // SPLASH INTRO
+    let splashTimers = [];
+    function playSplashIntro() {
+      splashTimers.forEach(clearTimeout); splashTimers = [];
+      const splash = document.getElementById('splashScreen'), logoWrap = document.getElementById('splashLogoWrap'), bar = document.getElementById('splashProgressBar');
+      splash.classList.remove('hidden', 'opacity-0', 'pointer-events-none'); splash.style.opacity = '1';
+      logoWrap.querySelectorAll('svg').forEach(svg => { const cls = svg.getAttribute('class'); svg.setAttribute('class', ''); void svg.offsetWidth; svg.setAttribute('class', cls); });
+      bar.classList.remove('splash-bar-fill'); void bar.offsetWidth; bar.classList.add('splash-bar-fill');
+      splashTimers.push(setTimeout(() => { splash.classList.add('opacity-0', 'pointer-events-none'); splashTimers.push(setTimeout(() => splash.classList.add('hidden'), 520)); }, 1550));
+    }
+
+    // CURSOR & AMBIENT CANVAS
+    function initCursor() {
+      const c = document.getElementById('customCursor');
+      let tx = -100, ty = -100, cx = -100, cy = -100, vis = false;
+      window.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') return;
+        tx = e.clientX; ty = e.clientY;
+        if (!vis) { cx = tx; cy = ty; vis = true; c.classList.add('is-visible'); }
+        c.classList.toggle('is-hovering', Boolean(e.target.closest('button, a, input, select, label, [role="button"], .subject-card')));
+      }, { passive: true });
+      window.addEventListener('pointerdown', () => c.classList.add('is-pressed'));
+      window.addEventListener('pointerup', () => c.classList.remove('is-pressed'));
+      document.addEventListener('mouseleave', () => { vis = false; c.classList.remove('is-visible'); });
+      (function loop() { cx += (tx - cx) * 0.24; cy += (ty - cy) * 0.24; c.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -50%)`; requestAnimationFrame(loop); })();
+    }
+
+    function initAmbientCanvas() {
+      const canvas = document.getElementById('bgCanvas'), ctx = canvas.getContext('2d');
+      let w = 0, h = 0, mx = 0, my = 0, t = 0;
+      const stars = Array.from({ length: 42 }, () => ({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.4, phase: Math.random() * Math.PI * 2, speed: 0.4 + Math.random() * 0.9 }));
+      const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, 2); w = window.innerWidth; h = window.innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+      window.addEventListener('resize', resize);
+      window.addEventListener('pointermove', e => { mx = (e.clientX / Math.max(1, w) - 0.5) * 2; my = (e.clientY / Math.max(1, h) - 0.5) * 2; }, { passive: true });
+      resize();
+      (function draw() {
+        if (!state.showCanvas) { ctx.clearRect(0, 0, w, h); requestAnimationFrame(draw); return; }
+        t += state.reduceMotion ? 0 : 0.004; ctx.clearRect(0, 0, w, h);
+        const px = mx * 16, py = my * 12;
+        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.024)'; ctx.lineWidth = 1;
+        for (let l = 0; l < 2; l++) {
+          ctx.beginPath(); const by = h * (l === 0 ? 0.34 : 0.68), ph = l === 0 ? 0 : 2.1;
+          for (let x = -40; x <= w + 40; x += 28) { const y = by + Math.sin(x * 0.0028 + t * 2.2 + ph) * 44 + Math.cos(x * 0.0014 - t * 1.4 + ph) * 26 + py * (l === 0 ? 0.45 : -0.35); if (x === -40) ctx.moveTo(x + px * 0.4, y); else ctx.lineTo(x + px * 0.4, y); }
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.save(); ctx.translate(w * 0.88 + px * 0.9, h * 0.22 + py * 0.9); ctx.rotate(t * 0.35); ctx.beginPath();
+        const baseR = Math.min(w, h) * 0.14, amp = baseR * 0.125;
+        for (let i = 0; i <= 96; i++) { const th = (i / 96) * Math.PI * 2, r = baseR + amp * Math.cos(8 * th); if (i === 0) ctx.moveTo(r * Math.cos(th), r * Math.sin(th)); else ctx.lineTo(r * Math.cos(th), r * Math.sin(th)); }
+        ctx.closePath(); ctx.strokeStyle = 'rgba(249,115,22,0.04)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
+        stars.forEach(s => { const a = 0.05 + 0.12 * (0.5 + 0.5 * Math.sin(t * 18 * s.speed + s.phase)); ctx.fillStyle = `rgba(244,244,245,${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(s.x * w + px * (s.r * 0.45), s.y * h + py * (s.r * 0.45), s.r, 0, Math.PI * 2); ctx.fill(); });
+        requestAnimationFrame(draw);
+      })();
+    }
+// YOUTUBE / YT MUSIC STREAM EMBED (Direct iframe)
+    let ytPlayer = null;
+    function parseYouTubeUrl(url) {
+      const clean = (url || '').trim();
+      const listMatch = clean.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+      const vidMatch = clean.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      if (listMatch) return { type: 'playlist', id: listMatch[1] };
+      if (vidMatch) return { type: 'video', id: vidMatch[1] };
+      return null;
+    }
+    function loadYouTubeStream(type, id) {
+      stopStudyMusic();
+      const wrap = document.getElementById('ytPlayerWrap');
+      const mount = document.getElementById('ytPlayerMount');
+      if (!wrap || !mount) return;
+      wrap.classList.remove('hidden');
+
+      const origin = location.origin && location.origin.startsWith('http')
+        ? `&origin=${encodeURIComponent(location.origin)}`
+        : '';
+      const src = type === 'playlist'
+        ? `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(id)}&autoplay=1&rel=0${origin}`
+        : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0${origin}`;
+
+      mount.innerHTML = `<iframe style="width:100%;height:160px;display:block;border:0;" src="${src}" title="YouTube Study Music" referrerpolicy="origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      currentSound = 'youtube';
+      TRACK_NAMES.youtube = 'YouTube Stream';
+      updateAudioUI();
+    }
+
+
+    // EVENT BINDINGS
+    function bindEvents() {
+      document.getElementById('logoReplayBtn').addEventListener('click', playSplashIntro);
+      document.getElementById('replayIntroBtn').addEventListener('click', () => { closeSettingsModal(); playSplashIntro(); });
+      document.getElementById('addSubjectHeaderBtn').addEventListener('click', () => openSubjectModal(null));
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('zenOpenSettingsPill').addEventListener('click', openSettingsModal);
+      document.getElementById('closeSettingsModalBtn').addEventListener('click', closeSettingsModal);
+      document.getElementById('settingsModal').addEventListener('click', e => { if (e.target.id === 'settingsModal') closeSettingsModal(); });
+
+      document.getElementById('settingUserName').addEventListener('input', e => { state.userName = e.target.value; saveState(); applySettingsToDOM(); });
+      document.getElementById('settingBrandName').addEventListener('input', e => { state.brandName = e.target.value; saveState(); applySettingsToDOM(); });
+      document.getElementById('settingRegion').addEventListener('input', e => { state.region = e.target.value; saveState(); applySettingsToDOM(); });
+      document.getElementById('settingShowSplash').addEventListener('change', e => { state.showSplashOnLoad = e.target.checked; saveState(); });
+      document.getElementById('settingGoalHours').addEventListener('change', e => { const h = parseFloat(e.target.value); if (!isNaN(h) && h >= 0.5 && h <= 18) { state.dailyGoalMinutes = Math.round(h * 60); saveState(); renderAll(); } });
+      document.getElementById('settingZenRingMode').addEventListener('change', e => { state.zenRingMode = e.target.value; saveState(); renderTimers(); });
+      document.getElementById('settingBreakPrompt').addEventListener('change', e => { state.breakPromptEnabled = e.target.checked; saveState(); });
+      document.getElementById('settingBreakMinSec').addEventListener('change', e => { state.breakMinSeconds = Number(e.target.value) || 3; saveState(); });
+      document.getElementById('settingShowZenClock').addEventListener('change', e => { state.showZenClock = e.target.checked; saveState(); applySettingsToDOM(); });
+      document.getElementById('settingClock24h').addEventListener('change', e => { state.clock24h = e.target.checked; saveState(); tickLoop(); });
+      document.getElementById('settingTimerFont').addEventListener('change', e => { state.timerFont = e.target.value; saveState(); applySettingsToDOM(); });
+      document.getElementById('settingShowCursor').addEventListener('change', e => { state.showCursor = e.target.checked; saveState(); applySettingsToDOM(); });
+      document.getElementById('settingCursorFollowSubject').addEventListener('change', e => { state.cursorFollowSubject = e.target.checked; saveState(); applySubjectTheme(); });
+      document.getElementById('settingShowCanvas').addEventListener('change', e => { state.showCanvas = e.target.checked; saveState(); applySettingsToDOM(); });
+      document.getElementById('settingReduceMotion').addEventListener('change', e => { state.reduceMotion = e.target.checked; saveState(); applySettingsToDOM(); });
+      document.getElementById('settingCompletionChime').addEventListener('change', e => { state.completionChime = e.target.checked; saveState(); });
+
+     document.getElementById('exportDataBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = `ypt-backup-${getTodayKey()}.json`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        showToast('Backup exported.');
+      });
+
+      const importBtn = document.getElementById('importDataBtn');
+      const importInput = document.getElementById('importDataInput');
+      importBtn.addEventListener('click', () => importInput.click());
+      importInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.subjects) || !parsed.subjects.length) {
+              showToast('Invalid backup file.');
+              return;
+            }
+            if (isRunning) pauseStudySession(false);
+            stopStudyMusic();
+            const defaults = createInitialState();
+            state = {
+              ...defaults,
+              ...parsed,
+              joinedAt: parsed.joinedAt || defaults.joinedAt,
+              history: (parsed.history && typeof parsed.history === 'object') ? parsed.history : {},
+              timeline: (parsed.timeline && typeof parsed.timeline === 'object') ? parsed.timeline : {},
+              todos: Array.isArray(parsed.todos) ? parsed.todos : [],
+              breakTags: Array.isArray(parsed.breakTags) && parsed.breakTags.length ? parsed.breakTags : defaults.breakTags,
+              breakLogs: Array.isArray(parsed.breakLogs) ? parsed.breakLogs : [],
+            };
+            baseSessionSeconds = 0;
+            runStartTs = null;
+            syncBaseSubjSeconds();
+            saveState();
+            renderAll();
+            closeSettingsModal();
+            showToast('Backup imported successfully.');
+          } catch (err) {
+            showToast('Could not read JSON file.');
+          } finally {
+            importInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Manual Time Log
+      const openManualLog = () => {
+        const sel = document.getElementById('manualLogSubject');
+        const activeSubjs = state.subjects.filter(s => !s.archived);
+        sel.innerHTML = activeSubjs.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+        if (state.activeSubjectId) sel.value = state.activeSubjectId;
+        document.getElementById('manualLogMinutes').value = '';
+        document.getElementById('manualLogModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('manualLogMinutes').focus(), 40);
+      };
+      const closeManualLog = () => document.getElementById('manualLogModal').classList.add('hidden');
+      document.getElementById('openManualLogBtn').addEventListener('click', openManualLog);
+      document.getElementById('closeManualLogBtn').addEventListener('click', closeManualLog);
+      document.getElementById('cancelManualLogBtn').addEventListener('click', closeManualLog);
+      document.getElementById('manualLogModal').addEventListener('click', e => { if (e.target.id === 'manualLogModal') closeManualLog(); });
+      document.getElementById('manualLogForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const sId = document.getElementById('manualLogSubject').value;
+        const mins = parseInt(document.getElementById('manualLogMinutes').value, 10);
+        const subj = state.subjects.find(s => s.id === sId);
+        if (!subj || isNaN(mins) || mins === 0) return;
+        if (isRunning && state.activeSubjectId === sId) commitActiveRun(true);
+        subj.secondsToday = Math.max(0, (subj.secondsToday || 0) + mins * 60);
+        if (state.activeSubjectId === sId) baseSubjSeconds = subj.secondsToday;
+        if (mins > 0) {
+          state.sessionsToday = (state.sessionsToday || 0) + 1;
+          addTimelineSeconds(getCurrentSlotKey(), sId, mins * 60);
+        }
+        saveState(); renderAll(); closeManualLog();
+        showToast(`${mins > 0 ? 'Added' : 'Removed'} ${Math.abs(mins)}m ${mins > 0 ? 'to' : 'from'} "${subj.name}".`);
+      });
+
+      document.getElementById('resetTodayBtn').addEventListener('click', e => {
+        if (!resetTodayArmed) { resetTodayArmed = true; e.currentTarget.textContent = 'Confirm?'; setTimeout(() => { resetTodayArmed = false; document.getElementById('resetTodayBtn').textContent = 'Reset Today'; }, 3500); return; }
+        isRunning = false; runStartTs = null; baseSessionSeconds = 0; baseSubjSeconds = 0; baseBreakSeconds = 0; breakStartTs = Date.now();
+        state.sessionsToday = 0; state.breakLogs = []; state.timeline = {}; state.subjects = state.subjects.map(s => ({ ...s, secondsToday: 0 }));
+        saveState(); renderAll(); closeSettingsModal(); showToast("Today's study log cleared.");
+      });
+      document.getElementById('resetAllBtn').addEventListener('click', e => {
+        if (!resetAllArmed) { resetAllArmed = true; e.currentTarget.textContent = 'Confirm?'; setTimeout(() => { resetAllArmed = false; document.getElementById('resetAllBtn').textContent = 'Reset All'; }, 3500); return; }
+        localStorage.removeItem(STORAGE_KEY); stopStudyMusic();
+        isRunning = false; runStartTs = null; baseSessionSeconds = 0; baseBreakSeconds = 0; breakStartTs = Date.now();
+        state = createInitialState(); syncBaseSubjSeconds(); saveState(); renderAll(); closeSettingsModal(); showToast('All data reset.');
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => { state.mode = b.dataset.mode; saveState(); renderAll(); }));
+      document.querySelectorAll('.pomo-preset').forEach(b => b.addEventListener('click', () => { state.pomodoroMinutes = Number(b.dataset.pomo); baseSessionSeconds = 0; if (isRunning) runStartTs = Date.now(); saveState(); renderAll(); }));
+      document.getElementById('startPauseBtn').addEventListener('click', toggleStartPause);
+      document.getElementById('resetTimerBtn').addEventListener('click', resetCurrentTimer);
+      document.getElementById('finishSessionBtn').addEventListener('click', () => pauseStudySession(true));
+      document.querySelectorAll('.subj-tab-btn').forEach(b => b.addEventListener('click', () => { state.subjectsTab = b.dataset.subjTab; saveState(); renderSubjects(); }));
+
+      document.getElementById('closeSubjectModalBtn').addEventListener('click', () => document.getElementById('subjectModal').classList.add('hidden'));
+      document.getElementById('subjectForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('editSubjectId').value, name = document.getElementById('subjectNameInput').value.trim();
+        if (!name) return;
+        if (id) { const s = state.subjects.find(x => x.id === id); if (s) { s.name = name; s.color = selectedModalColor; } showToast(`Updated "${name}".`); }
+        else { const ns = { id: `subj_${Date.now()}`, name, color: selectedModalColor, secondsToday: 0, archived: false }; state.subjects.push(ns); state.activeSubjectId = ns.id; showToast(`Added "${name}".`); }
+        document.getElementById('subjectModal').classList.add('hidden'); saveState(); renderAll();
+      });
+      document.getElementById('deleteSubjectBtn').addEventListener('click', () => {
+        if (state.subjects.length <= 1) { showToast('Keep at least one subject.'); return; }
+        state.subjects = state.subjects.filter(x => x.id !== document.getElementById('editSubjectId').value);
+        saveState(); document.getElementById('subjectModal').classList.add('hidden'); renderAll(); showToast('Subject deleted.');
+      });
+
+      const ambBtn = document.getElementById('ambientBtn'), ambPop = document.getElementById('ambientPopover');
+      ambBtn.addEventListener('click', e => { e.stopPropagation(); ambPop.classList.toggle('hidden'); });
+      document.addEventListener('click', e => { if (!ambPop.contains(e.target) && !ambBtn.contains(e.target)) ambPop.classList.add('hidden'); });
+      document.getElementById('stopAudioBtn').addEventListener('click', stopStudyMusic);
+	document.getElementById('ytPlayBtn').addEventListener('click', () => {
+        const parsed = parseYouTubeUrl(document.getElementById('ytUrlInput').value);
+        if (!parsed) { showToast('Paste a valid YouTube or YT Music link.'); return; }
+        loadYouTubeStream(parsed.type, parsed.id);
+      });
+      document.querySelectorAll('.sound-opt').forEach(b => b.addEventListener('click', () => startStudyMusic(b.dataset.sound)));
+      document.querySelectorAll('.zen-sound-btn').forEach(b => b.addEventListener('click', () => { if (b.dataset.zenSound === 'off') stopStudyMusic(); else startStudyMusic(b.dataset.zenSound); }));
+      document.getElementById('audioVolumeSlider').addEventListener('input', e => setVolume(e.target.value));
+      document.getElementById('zenVolumeSlider').addEventListener('input', e => setVolume(e.target.value));
+
+      const addTodo = (txt, sId) => { const clean = txt.trim(); if (!clean) return; state.todos.unshift({ id: `todo_${Date.now()}`, text: clean, subjectId: sId || '', done: false }); saveState(); renderTodos(); };
+      document.getElementById('quickTodoForm').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('quickTodoInput'); addTodo(i.value, document.getElementById('quickTodoSubject').value); i.value = ''; });
+      document.getElementById('drawerTodoForm').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('drawerTodoInput'); addTodo(i.value, document.getElementById('drawerTodoSubject').value); i.value = ''; });
+      const openDrawer = () => { document.getElementById('todosDrawerBackdrop').classList.remove('hidden'); document.getElementById('todosDrawer').classList.remove('hidden'); };
+      const closeDrawer = () => { document.getElementById('todosDrawerBackdrop').classList.add('hidden'); document.getElementById('todosDrawer').classList.add('hidden'); };
+      document.getElementById('openTodosBtn').addEventListener('click', openDrawer);
+      document.getElementById('manageTodosLink').addEventListener('click', openDrawer);
+      document.getElementById('closeTodosDrawerBtn').addEventListener('click', closeDrawer);
+      document.getElementById('todosDrawerBackdrop').addEventListener('click', closeDrawer);
+      document.querySelectorAll('.todo-filter-btn').forEach(b => b.addEventListener('click', () => { state.todoFilter = b.dataset.todoFilter; saveState(); renderTodos(); }));
+      document.getElementById('clearDoneTodosBtn').addEventListener('click', () => { state.todos = state.todos.filter(t => !t.done); saveState(); renderTodos(); });
+
+      // Calendar controls
+      document.getElementById('openCalendarBtn').addEventListener('click', openCalendarModal);
+      document.getElementById('calPrevMonthBtn').addEventListener('click', () => {
+        calViewMonth--; if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; } renderCalendarMonth();
+      });
+      document.getElementById('calNextMonthBtn').addEventListener('click', () => {
+        calViewMonth++; if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; } renderCalendarMonth();
+      });
+      document.getElementById('calJumpTodayBtn').addEventListener('click', () => {
+        const now = new Date(); calViewYear = now.getFullYear(); calViewMonth = now.getMonth(); calSelectedKey = getTodayKey(); renderCalendarMonth();
+      });
+      document.getElementById('closeCalendarModalBtn').addEventListener('click', () => document.getElementById('calendarModal').classList.add('hidden'));
+      document.getElementById('calendarModal').addEventListener('click', e => { if (e.target.id === 'calendarModal') e.currentTarget.classList.add('hidden'); });
+
+      document.getElementById('editGoalBtn').addEventListener('click', () => { document.getElementById('goalHoursInput').value = (state.dailyGoalMinutes / 60).toFixed(1).replace(/\.0$/, ''); document.getElementById('goalModal').classList.remove('hidden'); });
+      document.getElementById('cancelGoalBtn').addEventListener('click', () => document.getElementById('goalModal').classList.add('hidden'));
+      document.getElementById('goalForm').addEventListener('submit', e => { e.preventDefault(); const h = parseFloat(document.getElementById('goalHoursInput').value); if (!isNaN(h) && h >= 0.5 && h <= 18) { state.dailyGoalMinutes = Math.round(h * 60); saveState(); renderAll(); document.getElementById('goalModal').classList.add('hidden'); showToast(`Daily goal updated to ${h}h.`); } });
+
+      document.getElementById('skipBreakTagBtn').addEventListener('click', () => { closeBreakTagModal(); startStudySession(true); });
+      document.getElementById('toggleEditBreakTagsBtn').addEventListener('click', () => { isEditingBreakTags = !isEditingBreakTags; document.getElementById('breakTagEditor').classList.toggle('hidden', !isEditingBreakTags); });
+      document.getElementById('addBreakTagForm').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('newBreakTagInput'), l = i.value.trim(); if (!l) return; state.breakTags.push({ id: `bt_${Date.now()}`, label: l, icon: 'tag' }); i.value = ''; saveState(); renderBreakTagsGrid(); });
+
+      document.getElementById('openZenTopBtn').addEventListener('click', openZenFocus);
+      document.getElementById('breakTimerDisplay').addEventListener('click', openZenFocus);
+      document.getElementById('mainTimerDisplay').addEventListener('click', openZenFocus);
+      document.getElementById('zenMinimizeBtn').addEventListener('click', closeZenFocus);
+      document.getElementById('zenDockExitBtn').addEventListener('click', closeZenFocus);
+      document.getElementById('zenPauseResumeBtn').addEventListener('click', toggleStartPause);
+      document.getElementById('zenStopStudyingBtn').addEventListener('click', () => { pauseStudySession(true); closeZenFocus(); });
+      document.getElementById('zenModePill').addEventListener('click', () => { state.mode = state.mode === 'stopwatch' ? 'pomodoro' : 'stopwatch'; saveState(); renderAll(); });
+      document.getElementById('zenToggleMiniSwPill').addEventListener('click', e => { const o = document.getElementById('miniSwCollapse').classList.toggle('is-open'); e.currentTarget.classList.toggle('is-toggled', o); });
+      document.getElementById('miniSwToggleBtn').addEventListener('click', () => { if (miniSwRunning) { miniSwBaseSeconds = getLiveMiniSwSeconds(); miniSwStartTs = null; miniSwRunning = false; } else { miniSwStartTs = Date.now(); miniSwRunning = true; } renderMiniSw(); });
+      document.getElementById('miniSwLapBtn').addEventListener('click', () => { const live = getLiveMiniSwSeconds(); if (!live) return; miniSwLaps.unshift(live); renderMiniSw(); });
+      document.getElementById('miniSwResetBtn').addEventListener('click', () => { miniSwRunning = false; miniSwStartTs = null; miniSwBaseSeconds = 0; miniSwLaps = []; renderMiniSw(); });
+
+      // Background tab & page close persistence
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && isRunning) { commitActiveRun(true); saveState(); }
+        else if (!document.hidden) tickLoop();
+      });
+      window.addEventListener('pagehide', () => {
+        if (isRunning) { commitActiveRun(false); saveState(); }
+      });
+
+      // Global Keyboard Shortcuts
+      document.addEventListener('keydown', e => {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (e.key === 'Escape') {
+          if (!document.getElementById('settingsModal').classList.contains('hidden')) { closeSettingsModal(); return; }
+          if (!document.getElementById('breakTagModal').classList.contains('hidden')) { closeBreakTagModal(); breakStartTs = Date.now(); return; }
+          closeZenFocus(); closeDrawer();
+          ['calendarModal', 'subjectModal', 'goalModal', 'manualLogModal', 'ambientPopover'].forEach(id => document.getElementById(id).classList.add('hidden'));
+          return;
+        }
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+        if (e.code === 'Space') { e.preventDefault(); toggleStartPause(); }
+        else if (e.key.toLowerCase() === 'z') {
+          if (!document.getElementById('zenOverlay').classList.contains('is-open')) openZenFocus();
+          else closeZenFocus();
+        } else if (e.key.toLowerCase() === 'c') {
+          const cal = document.getElementById('calendarModal');
+          if (cal.classList.contains('hidden')) openCalendarModal();
+          else cal.classList.add('hidden');
+        } else if (!document.getElementById('calendarModal').classList.contains('hidden')) {
+          if (e.key === 'ArrowLeft') { e.preventDefault(); document.getElementById('calPrevMonthBtn').click(); }
+          else if (e.key === 'ArrowRight') { e.preventDefault(); document.getElementById('calNextMonthBtn').click(); }
+          else if (e.key.toLowerCase() === 't') { document.getElementById('calJumpTodayBtn').click(); }
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      hydrateCloverLogos();
+      syncBaseSubjSeconds();
+      setVolume(state.audioVolume || 50);
+      renderAll();
+      bindEvents();
+      initCursor();
+      initAmbientCanvas();
+      if (state.showSplashOnLoad !== false) playSplashIntro();
+      else document.getElementById('splashScreen').classList.add('hidden');
+      setInterval(tickLoop, 250);
+    });
+  </script>
+</body>
+</html>
