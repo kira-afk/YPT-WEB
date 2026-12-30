@@ -76,7 +76,7 @@
       animation-iteration-count: 1 !important;
     }
 
-    /* Matte Card Surface with Tactile Hardware Depth (no glassmorphism) */
+    /* Matte Card Surface with Tactile Hardware Depth */
     .card-surface {
       background: linear-gradient(180deg, #151a17 0%, #101412 100%);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -102,12 +102,14 @@
     .depth-btn:active {
       transform: translateY(1px);
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
-    }/* Tactile Calendar Day Cells (matches Start/Reset/Finish depth) */
+    }
+
+    /* Tactile Calendar Day Cells */
     .cal-day-cell {
       background: linear-gradient(180deg, #171c19 0%, #101412 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
         0 3px 8px -2px rgba(0, 0, 0, 0.6);
       transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
@@ -123,11 +125,11 @@
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
     }
     .cal-day-cell.is-today {
-      background: linear-gradient(180deg, rgba(249, 115, 22, 0.22) 0%, rgba(249, 115, 22, 0.08) 100%);
-      border: 1.5px solid #f97316;
+      background: linear-gradient(180deg, rgba(var(--subject-rgb), 0.24) 0%, rgba(var(--subject-rgb), 0.08) 100%);
+      border: 1.5px solid var(--subject-color, #f97316);
       box-shadow:
-        inset 0 1px 0 rgba(255, 200, 150, 0.25),
-        0 0 14px rgba(249, 115, 22, 0.26);
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 0 12px rgba(var(--subject-rgb), 0.26);
     }
     .cal-day-cell.is-selected {
       outline: 2px solid #f4f4f5;
@@ -170,13 +172,13 @@
     .clock-face-break {
       transform: rotateX(180deg);
       background: linear-gradient(180deg, #1c1814 0%, #13110e 100%);
-      border: 1px solid rgba(245, 158, 11, 0.42);
+      border: 1px solid rgba(245, 158, 11, 0.4);
       box-shadow:
         inset 0 1px 0 rgba(251, 191, 36, 0.12),
         0 10px 24px -10px rgba(0, 0, 0, 0.8);
     }
 
-    /* Dark native dropdowns — crisp & readable on Windows/Chrome */
+    /* Dark native dropdowns */
     html { color-scheme: dark; }
     select {
       color-scheme: dark;
@@ -188,7 +190,7 @@
       color: #f4f4f5;
     }
 
-    /* Compact Zen-style hover-expanding icon-to-pill buttons for Dashboard headers */
+    /* Compact Zen-style hover-expanding icon-to-pill buttons */
     .dash-icon-pill {
       height: 34px;
       min-width: 34px;
@@ -238,20 +240,27 @@
                   opacity 0.22s ease 0.05s;
     }
 
+   /* Crisp Flat Matte Subject Cards (compact, zero glow) */
     .subject-card {
-      background: linear-gradient(180deg, #161b18 0%, #111513 100%);
-      border: 1px solid rgba(255, 255, 255, 0.075);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 16px -6px rgba(0, 0, 0, 0.65);
-      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+      background-color: #131715;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-left: 3px solid rgba(var(--card-rgb, 249, 115, 22), 0.55);
+      transition: border-color 0.16s ease, background-color 0.16s ease;
     }
     .subject-card:hover {
-      transform: translateY(-2px);
+      background-color: #171c19;
       border-color: rgba(255, 255, 255, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 24px -8px rgba(0, 0, 0, 0.8);
+      border-left-color: rgb(var(--card-rgb, 249, 115, 22));
+    }
+    .subject-card.is-selected {
+      background-color: #171c19;
+      border-color: rgba(255, 255, 255, 0.14);
+      border-left: 3px solid rgb(var(--card-rgb, 249, 115, 22));
     }
     .subject-card.is-studying {
-      border-color: rgba(var(--card-rgb, 249, 115, 22), 0.55);
-      background-color: #171d1a;
+      background-color: #191f1c;
+      border-color: rgba(var(--card-rgb, 249, 115, 22), 0.45);
+      border-left: 3px solid rgb(var(--card-rgb, 249, 115, 22));
     }
 
     /* Custom Dark Rounded Checkboxes */
@@ -357,7 +366,20 @@
     .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
     .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
 
-    /* Daily Ledger 10-minute slots (proportional fill) */
+    /* Daily Ledger 10-minute slots + soft bottom fade */
+    .ledger-fade-wrap {
+      position: relative;
+    }
+    .ledger-fade-wrap::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 6px;
+      bottom: 0;
+      height: 28px;
+      background: linear-gradient(to bottom, rgba(16, 20, 18, 0) 0%, #101412 100%);
+      pointer-events: none;
+    }
     .tl-slot {
       position: relative;
       height: 13px;
@@ -374,7 +396,7 @@
     .tl-slot:hover { transform: scale(1.22); z-index: 2; }
     .tl-slot.is-now { outline: 1px solid rgba(255, 255, 255, 0.7); outline-offset: 0; }
 
-    /* Smooth Zen Overlay shell (untouched v1.1 sanctuary) */
+    /* Zen Overlay shell */
     .zen-overlay-shell {
       opacity: 0;
       visibility: hidden;
@@ -508,6 +530,10 @@
       border-color: var(--subject-color, #f97316);
       transform: scale(1.015);
     }
+    .m3-item.is-subj-match {
+      border-color: rgba(var(--subject-rgb), 0.38);
+      background-color: rgba(var(--subject-rgb), 0.05);
+    }
 
     .zen-menu-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: center; z-index: 1; }
     .zen-menu-wrap:hover { z-index: 50; }
@@ -603,16 +629,23 @@
     .reveal-stage { opacity: 0; animation: stagger-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .ring-arc { transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease; }
 
-    /* Enhanced Today's Progress Bar */
+    /* Enhanced Today's Progress Bar (thickens smoothly on hover!) */
     .progress-track {
       position: relative;
-      height: 10px;
+      height: 9px;
       border-radius: 9999px;
       background-color: #0b0e0c;
       border: 1px solid rgba(255, 255, 255, 0.07);
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
       overflow: hidden;
       padding: 1.5px;
+      cursor: pointer;
+      transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.24s ease;
+    }
+    .progress-wrap:hover .progress-track {
+      height: 15px;
+      border-color: rgba(var(--subject-rgb), 0.38);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65), 0 0 12px -4px rgba(var(--subject-rgb), 0.32);
     }
     .progress-ticks {
       position: absolute;
@@ -624,7 +657,7 @@
     .progress-ticks span {
       width: 1px;
       height: 100%;
-      background-color: rgba(255, 255, 255, 0.06);
+      background-color: rgba(255, 255, 255, 0.07);
     }
     .progress-fill {
       position: relative;
@@ -635,7 +668,7 @@
       transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
     }
 
-    /* Enhanced Sound Level Slider (Dashboard & Zen Mode) */
+    /* Enhanced Sound Level Slider */
     input[type="range"].ypt-slider {
       -webkit-appearance: none;
       appearance: none;
@@ -722,9 +755,9 @@
   <!-- Main Dashboard -->
   <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col min-h-screen gap-6">
 
-<!-- 1. COMPACT FLOATING HEADER (no full-width box) -->
+    <!-- 1. COMPACT FLOATING HEADER -->
     <header class="reveal-stage flex items-center justify-between gap-4 relative z-30" style="animation-delay: 0.05s;">
-<!-- Left: Minimal Logo + Brand Pill -->
+      <!-- Left: Minimal Logo + Brand Pill -->
       <div class="card-surface rounded-full pl-1.5 pr-4 py-1.5 flex items-center gap-2.5 min-w-0">
         <button id="logoReplayBtn" title="Replay intro animation" class="w-8 h-8 rounded-full bg-[#141816] border border-white/[0.08] hover:border-ypt-orange/60 flex items-center justify-center shrink-0 transition hover:scale-105 active:scale-95 cursor-pointer">
           <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none" aria-hidden="true">
@@ -741,15 +774,15 @@
           </svg>
         </button>
 
-       <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0">
           <span id="headerUserName" class="font-display text-sm font-bold tracking-tight text-ypt-text truncate">Student</span>
           <span id="headerBrandBadge" class="px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.07] text-[10px] font-semibold tracking-wide text-ypt-muted whitespace-nowrap hidden sm:inline-block">YPT Web</span>
           <span id="headerUserMeta" class="hidden"></span>
         </div>
       </div>
+
       <!-- Right: Compact Floating Action Pill -->
       <div class="card-surface rounded-full p-1.5 flex items-center gap-1.5 shrink-0">
-        <!-- Focus Mode -->
         <button id="openZenTopBtn" type="button" title="Focus Mode (Z)" class="dash-icon-pill">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
@@ -765,11 +798,11 @@
               <circle cx="6" cy="18" r="3"/>
               <circle cx="18" cy="16" r="3"/>
             </svg>
-            <span id="audioIndicatorDot" class="hidden absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-ypt-orange ring-2 ring-[#171c19]"></span>
+            <span id="audioIndicatorDot" class="hidden absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full ring-2 ring-[#171c19]" style="background-color: var(--subject-color, #f97316);"></span>
             <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Music</span></span>
           </button>
 
-          <div id="ambientPopover" class="hidden absolute right-0 mt-3 w-72 rounded-2xl bg-[#121614] border border-white/10 shadow-2xl p-3.5 z-50">
+<div id="ambientPopover" class="hidden absolute right-0 mt-3 w-80 rounded-2xl bg-[#121614] border border-white/10 shadow-2xl p-3.5 z-50">
             <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-white/[0.08]">
               <div class="flex items-center gap-2 min-w-0">
                 <div id="audioEqBars" class="eq-bars hidden"><span></span><span></span><span></span></div>
@@ -777,48 +810,42 @@
               </div>
               <button id="stopAudioBtn" class="px-2 py-0.5 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-[10px] font-semibold text-ypt-secondary hover:text-ypt-text transition cursor-pointer">Stop</button>
             </div>
-            <div class="m3-stack">
-              <button data-sound="lofi" class="sound-opt m3-item w-full px-3.5 py-2.5 text-left flex items-center justify-between cursor-pointer">
-                <div>
-                  <div class="text-xs font-medium text-ypt-text">Lo-Fi Rhodes Chords</div>
-                  <div class="text-[10px] text-ypt-muted">Warm electric piano progressions</div>
-                </div>
-                <span class="sound-pill text-[10px] font-semibold tabular-nums-clean text-ypt-muted">OFF</span>
-              </button>
-              <button data-sound="piano" class="sound-opt m3-item w-full px-3.5 py-2.5 text-left flex items-center justify-between cursor-pointer">
-                <div>
-                  <div class="text-xs font-medium text-ypt-text">Ambient Piano Drift</div>
-                  <div class="text-[10px] text-ypt-muted">Soft felt-piano pentatonic notes</div>
-                </div>
-                <span class="sound-pill text-[10px] font-semibold tabular-nums-clean text-ypt-muted">OFF</span>
-              </button>
-              <button data-sound="pad" class="sound-opt m3-item w-full px-3.5 py-2.5 text-left flex items-center justify-between cursor-pointer">
-                <div>
-                  <div class="text-xs font-medium text-ypt-text">Deep Focus Synth Pad</div>
-                  <div class="text-[10px] text-ypt-muted">Evolving warm analog chords</div>
-                </div>
-                <span class="sound-pill text-[10px] font-semibold tabular-nums-clean text-ypt-muted">OFF</span>
-              </button>
-              <button data-sound="binaural" class="sound-opt m3-item w-full px-3.5 py-2.5 text-left flex items-center justify-between cursor-pointer">
-                <div>
-                  <div class="text-xs font-medium text-ypt-text">Binaural Alpha Wave</div>
-                  <div class="text-[10px] text-ypt-muted">10 Hz subtle stereo focus drone</div>
-                </div>
-                <span class="sound-pill text-[10px] font-semibold tabular-nums-clean text-ypt-muted">OFF</span>
-              </button>
-            </div>
-           <!-- YouTube / YT Music Stream Input -->
-            <div class="mt-3 pt-2.5 border-t border-white/[0.08]">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-ypt-muted mb-1.5">YouTube / YT Music Link</div>
-              <div class="flex gap-1.5">
-                <input id="ytUrlInput" type="text" placeholder="Paste video or playlist URL…" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-black/35 border border-white/[0.09] text-[11px] text-ypt-text placeholder:text-ypt-muted outline-none focus:border-ypt-orange" />
-                <button id="ytPlayBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-ypt-orange text-[#0c0e0d] text-[11px] font-bold cursor-pointer shrink-0">Play</button>
-              </div>
-              <div id="ytPlayerWrap" class="hidden mt-2 rounded-xl overflow-hidden border border-white/10 bg-black aspect-video">
-                <div id="ytPlayerMount"></div>
-              </div>
+
+            <!-- Tabs: Radio | Favorites | Links -->
+            <div class="grid grid-cols-3 gap-1 p-0.5 rounded-lg depth-well mb-2.5">
+              <button type="button" data-music-tab="stations" class="music-tab-btn py-1 rounded-md text-[10px] font-semibold transition cursor-pointer">Radio</button>
+              <button type="button" data-music-tab="saved" class="music-tab-btn py-1 rounded-md text-[10px] font-semibold transition cursor-pointer">Favorites</button>
+              <button type="button" data-music-tab="history" class="music-tab-btn py-1 rounded-md text-[10px] font-semibold transition cursor-pointer">History</button>
             </div>
 
+            <!-- TAB 1: Radio Stations -->
+            <div id="musicTabStations" class="m3-stack max-h-56 overflow-y-auto pr-0.5"></div>
+
+            <!-- TAB 2: Favorites (piles up here) -->
+            <div id="musicTabSaved" class="hidden space-y-2 max-h-56 overflow-y-auto pr-0.5">
+              <div id="savedMusicList" class="m3-stack"></div>
+              <div id="savedMusicEmpty" class="text-center text-[11px] text-ypt-muted py-4">Star any station or link to keep it here.</div>
+            </div>
+
+            <!-- TAB 3: History + Paste Link (Ctrl+V) -->
+            <div id="musicTabHistory" class="hidden space-y-2.5 max-h-60 overflow-y-auto pr-0.5">
+              <div class="flex gap-1.5">
+                <input id="ytUrlInput" type="text" placeholder="Ctrl+V YouTube / YT Music link…" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-black/35 border border-white/[0.09] text-[11px] text-ypt-text placeholder:text-ypt-muted outline-none focus:border-white/30" />
+                <button id="ytSaveBtn" type="button" title="Favorite link" class="px-2 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-amber-300 text-[11px] font-semibold cursor-pointer shrink-0">★</button>
+                <button id="ytPlayBtn" type="button" class="min-w-[46px] px-2.5 py-1.5 rounded-lg text-[#0c0e0d] text-[11px] font-bold cursor-pointer shrink-0" style="background-color: var(--subject-color, #f97316);">Play</button>
+              </div>
+              <div id="ytPlayerWrap" class="hidden rounded-xl overflow-hidden border border-white/10 bg-black">
+                <div id="ytPlayerMount" class="w-full min-h-[160px]"></div>
+              </div>
+              <div class="flex items-center justify-between px-1 pt-1">
+                <span class="text-[10px] text-ypt-muted">Recently played / added</span>
+                <button type="button" id="clearMusicHistoryBtn" class="text-[10px] text-ypt-muted hover:text-ypt-text cursor-pointer">Clear</button>
+              </div>
+              <div id="musicHistoryList" class="m3-stack"></div>
+              <div id="musicHistoryEmpty" class="text-center text-[11px] text-ypt-muted py-3">Nothing played yet.</div>
+            </div>
+
+            <!-- Volume Slider -->
             <div class="mt-3 pt-2.5 border-t border-white/[0.08]">
               <div class="flex items-center justify-between text-[10px] text-ypt-muted mb-1.5">
                 <span>Volume</span>
@@ -829,17 +856,15 @@
           </div>
         </div>
 
-        <!-- Todos -->
         <button id="openTodosBtn" type="button" title="Todos" class="dash-icon-pill">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="3" y="3" width="18" height="18" rx="4"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
           </svg>
-          <span id="headerTodoBadge" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-ypt-orange text-[#0c0e0d] text-[10px] font-bold leading-4 text-center tabular-nums-clean">0</span>
+          <span id="headerTodoBadge" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full text-[#0c0e0d] text-[10px] font-bold leading-4 text-center tabular-nums-clean" style="background-color: var(--subject-color, #f97316);">0</span>
           <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Todos</span></span>
         </button>
 
-        <!-- Calendar -->
         <button id="openCalendarBtn" type="button" title="Calendar (C)" class="dash-icon-pill">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="3" y="4" width="18" height="18" rx="3"/>
@@ -848,7 +873,6 @@
           <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Calendar</span></span>
         </button>
 
-        <!-- Settings -->
         <button id="openSettingsBtn" type="button" title="Settings" class="dash-icon-pill">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="3"/>
@@ -858,16 +882,20 @@
         </button>
       </div>
     </header>
-    <!-- 2. BALANCED TWO-COLUMN DASHBOARD (flat, matte, uncluttered) -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start flex-1">
+
+    <!-- 2. BALANCED TWO-COLUMN DASHBOARD -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-1">
 
       <!-- LEFT COLUMN: Compact Timer + Quick Todos -->
-      <div class="lg:col-span-5 flex flex-col gap-3.5">
+      <div class="lg:col-span-5 flex flex-col gap-4">
 
         <section class="reveal-stage card-surface rounded-2xl p-5 flex flex-col gap-4" style="animation-delay: 0.1s;">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <div id="todayDateLabel" class="text-[10px] font-display font-bold uppercase tracking-[0.14em]" style="color: var(--subject-color, #f97316);">TODAY</div>
+              <div class="flex items-center gap-2">
+                <div id="todayDateLabel" class="text-[10px] font-display font-bold uppercase tracking-[0.14em]" style="color: var(--subject-color, #f97316);">TODAY</div>
+                <span id="dashStreakChip" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.07] text-[10px] font-semibold text-amber-300 tabular-nums-clean">🔥 0d</span>
+              </div>
               <h1 id="heroSubjectTitle" class="font-display text-xl font-bold text-ypt-text mt-0.5">Maths</h1>
             </div>
             <div class="inline-flex p-1 rounded-xl depth-well">
@@ -879,7 +907,6 @@
           <!-- 3D Flip Clock: Front = Active Focus Timer | Back = Highlighted Break Clock -->
           <div class="clock-flip-scene">
             <div id="clockFlipCard" class="clock-flip-card is-break">
-              <!-- FRONT FACE: Focusing -->
               <div class="clock-face clock-face-focus">
                 <div class="flex items-center justify-between gap-2 mb-1">
                   <span class="flex items-center gap-1.5 text-[10px] font-display font-bold uppercase tracking-[0.14em]" style="color: var(--subject-color, #f97316);">
@@ -891,7 +918,6 @@
                 <button id="mainTimerDisplay" title="Open Zen Mode" class="text-left tabular-nums-clean text-[42px] sm:text-[46px] font-bold text-ypt-text leading-none hover:opacity-90 transition cursor-pointer">00:00:00</button>
               </div>
 
-              <!-- BACK FACE: On a Break (distinct highlighted warm style) -->
               <div class="clock-face clock-face-break">
                 <div class="flex items-center justify-between gap-2 mb-1">
                   <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-[10px] font-display font-bold uppercase tracking-[0.14em] text-amber-400">
@@ -912,8 +938,8 @@
             <button data-pomo="50" class="pomo-preset px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#141816] border border-white/[0.07] text-ypt-secondary hover:text-ypt-text transition cursor-pointer">50m</button>
           </div>
 
-         <!-- Linear Progress Bar -->
-          <div>
+          <!-- Linear Progress Bar (thickens on hover) -->
+          <div class="progress-wrap py-0.5">
             <div class="flex items-center justify-between text-[11px] text-ypt-muted mb-1.5">
               <span>Today's progress</span>
               <span class="tabular-nums-clean"><strong id="heroTotalMinutes" class="text-ypt-text">0m</strong> / <span id="statGoalSub">6h</span></span>
@@ -925,19 +951,22 @@
           </div>
 
           <!-- Primary Controls -->
-          <div class="grid grid-cols-3 gap-2">
-            <button id="startPauseBtn" class="depth-btn py-2.5 px-3 rounded-xl font-semibold text-sm text-[#0c0e0d] flex items-center justify-center gap-1.5 transition cursor-pointer" style="background-color: var(--subject-color, #f97316);">
-              <span id="startPauseLabel">Start</span>
-            </button>
-            <button id="resetTimerBtn" class="depth-btn py-2.5 px-3 rounded-xl bg-[#161b18] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-semibold text-ypt-secondary hover:text-ypt-text transition cursor-pointer">
-              Reset
-            </button>
-            <button id="finishSessionBtn" class="depth-btn py-2.5 px-3 rounded-xl bg-[#161b18] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-semibold text-ypt-text transition cursor-pointer">
-              Finish
-            </button>
+          <div class="space-y-1.5">
+            <div class="grid grid-cols-3 gap-2">
+              <button id="startPauseBtn" class="depth-btn py-2.5 px-3 rounded-xl font-semibold text-sm text-[#0c0e0d] flex items-center justify-center gap-1.5 transition hover:brightness-110 cursor-pointer" style="background-color: var(--subject-color, #f97316);">
+                <span id="startPauseLabel">Start</span>
+              </button>
+              <button id="resetTimerBtn" class="depth-btn py-2.5 px-3 rounded-xl bg-[#151a17] hover:bg-white/[0.07] border border-white/[0.06] text-xs font-semibold text-ypt-secondary hover:text-ypt-text transition cursor-pointer">
+                Reset
+              </button>
+              <button id="finishSessionBtn" class="depth-btn py-2.5 px-3 rounded-xl bg-[#151a17] hover:bg-white/[0.07] border border-white/[0.06] text-xs font-semibold text-ypt-secondary hover:text-ypt-text transition cursor-pointer">
+                Finish
+              </button>
+            </div>
+            
           </div>
 
-          <!-- 3 Compact Stats Tiles with Recessed Depth -->
+          <!-- 3 Compact Stats Tiles -->
           <div class="grid grid-cols-3 gap-2">
             <div class="rounded-xl depth-well px-3 py-2">
               <div id="statSubjectsCount" class="tabular-nums-clean text-base font-bold text-ypt-text leading-tight">3</div>
@@ -954,14 +983,17 @@
           </div>
         </section>
 
-        <!-- Quick Todos Panel directly below Timer -->
-        <section class="reveal-stage card-surface rounded-2xl p-5 flex flex-col" style="animation-delay: 0.16s;">
-          <div class="flex items-center justify-between gap-2 mb-3.5">
+        <!-- Quick Todos Panel directly below Timer (flex-1 balances column heights!) -->
+        <section class="reveal-stage card-surface rounded-2xl p-5 flex flex-col flex-1" style="animation-delay: 0.16s;">
+          <div class="flex items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
               <h2 class="font-display text-base font-bold text-ypt-text">Quick Todos</h2>
               <span id="quickPendingCount" class="text-[11px] text-ypt-muted tabular-nums-clean">2 pending</span>
             </div>
-            <button id="manageTodosLink" class="text-[11px] font-medium transition cursor-pointer hover:opacity-80" style="color: var(--subject-color, #f97316);">Manage all →</button>
+            <div class="flex items-center gap-2">
+              <button id="clearQuickFilterBtn" type="button" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-white/[0.06] text-ypt-secondary hover:text-white cursor-pointer">All tags ✕</button>
+              <button id="manageTodosLink" class="text-[11px] font-medium transition cursor-pointer hover:opacity-80" style="color: var(--subject-color, #f97316);">Manage all →</button>
+            </div>
           </div>
 
           <form id="quickTodoForm" class="flex flex-wrap sm:flex-nowrap gap-2 mb-3.5">
@@ -973,12 +1005,12 @@
           </form>
 
           <ul id="quickTodoList" class="m3-stack"></ul>
-          <div id="quickTodoEmpty" class="hidden text-center text-xs text-ypt-muted py-5">All caught up! Add a study task above.</div>
+          <div id="quickTodoEmpty" class="hidden text-center text-xs text-ypt-muted py-5 my-auto">All caught up! Add a study task above.</div>
         </section>
       </div>
 
-      <!-- RIGHT COLUMN: Subjects (with Log Time & + Add in heading) + Daily Ledger -->
-      <div class="lg:col-span-7 flex flex-col gap-3.5">
+      <!-- RIGHT COLUMN: Subjects + Daily Ledger / Week Toggle -->
+      <div class="lg:col-span-7 flex flex-col gap-4">
 
         <!-- Subjects Panel -->
         <section class="reveal-stage card-surface rounded-2xl p-5" style="animation-delay: 0.14s;">
@@ -1004,29 +1036,41 @@
             </div>
           </div>
 
-          <div id="subjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
-            <!-- Rendered evenly by JS -->
+          <div id="subjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            <!-- Rendered by JS -->
           </div>
         </section>
 
-        <!-- Daily Ledger (10-minute timeline blocks) -->
-        <section class="reveal-stage card-surface rounded-2xl p-5" style="animation-delay: 0.2s;">
+        <!-- Daily Ledger / Weekly Chart Panel -->
+        <section class="reveal-stage card-surface rounded-2xl p-5 flex flex-col flex-1" style="animation-delay: 0.2s;">
           <div class="flex items-center justify-between gap-3 mb-3.5 flex-wrap">
-            <div class="flex items-center gap-2">
-              <h2 class="font-display text-base font-bold text-ypt-text">Daily Ledger</h2>
-              <span class="text-[11px] text-ypt-muted">10-minute blocks</span>
+            <div class="flex items-center gap-3">
+              <div class="inline-flex p-0.5 rounded-lg depth-well">
+                <button type="button" data-ledger-tab="ledger" class="ledger-tab-btn px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer">Ledger</button>
+                <button type="button" data-ledger-tab="week" class="ledger-tab-btn px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer">Week</button>
+              </div>
+              <span id="ledgerSubLabel" class="text-[11px] text-ypt-muted">10-minute blocks</span>
             </div>
             <div id="timelineLegend" class="flex items-center gap-3 flex-wrap"></div>
           </div>
-          <div id="timelineGrid" class="grid grid-cols-[40px_repeat(6,1fr)] gap-x-1.5 gap-y-1.5 text-[10px] text-ypt-muted items-center max-h-[320px] overflow-y-auto pr-1">
-            <!-- Populated by JS -->
+
+          <!-- Ledger View -->
+          <div id="ledgerViewWrap" class="ledger-fade-wrap">
+            <div id="timelineGrid" class="grid grid-cols-[40px_repeat(6,1fr)] gap-x-1.5 gap-y-1.5 text-[10px] text-ypt-muted items-center max-h-[268px] overflow-y-auto pr-1 pb-6">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 7-Day Week Bar Chart View -->
+          <div id="weekViewWrap" class="hidden flex-1 flex flex-col justify-end min-h-[220px]">
+            <div id="dashWeekChart" class="grid grid-cols-7 gap-2.5 items-end h-44 pt-4 px-1"></div>
           </div>
         </section>
       </div>
     </main>
   </div>
 
-  <!-- REDESIGNED ZEN FOCUS MODE OVERLAY (untouched v1.1 sanctuary, solid dark backdrop) -->
+  <!-- ZEN FOCUS MODE OVERLAY -->
   <div id="zenOverlay" class="zen-overlay-shell fixed inset-0 z-[90] flex flex-col justify-between p-5 sm:p-8 overflow-y-auto" style="background-color: #0a0c0b;">
     <div id="zenGlowOrb" class="zen-ambient-orb fixed left-1/2 top-1/2 w-[560px] h-[560px] rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(249,115,22,0.28) 0%, transparent 66%);"></div>
 
@@ -1121,7 +1165,7 @@
           </div>
           <button type="button" class="zen-icon-pill" title="Study Music">
             <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-            <span id="zenMusicActiveDot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-ypt-orange ring-2 ring-[#161b18]"></span>
+            <span id="zenMusicActiveDot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full ring-2 ring-[#161b18]" style="background-color: var(--subject-color, #f97316);"></span>
             <span class="zen-pill-label-wrap"><span class="zen-pill-label-inner">Study Music</span></span>
           </button>
         </div>
@@ -1180,7 +1224,7 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT SUBJECT MODAL -->
+  <!-- ADD / EDIT SUBJECT MODAL (now includes optional Daily Target!) -->
   <div id="subjectModal" class="hidden fixed inset-0 z-[130] bg-black/75 flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-[#131715] border border-white/10 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between">
@@ -1191,7 +1235,11 @@
         <input type="hidden" id="editSubjectId" />
         <div>
           <label for="subjectNameInput" class="block text-xs font-medium text-ypt-secondary mb-1.5">Subject Name</label>
-          <input id="subjectNameInput" type="text" required maxlength="28" placeholder="e.g. Chemistry, Organic, History" class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/[0.09] focus:border-ypt-orange text-sm text-ypt-text placeholder:text-ypt-muted outline-none transition" />
+          <input id="subjectNameInput" type="text" required maxlength="28" placeholder="e.g. Chemistry, Basic Electrical" class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/[0.09] focus:border-ypt-orange text-sm text-ypt-text placeholder:text-ypt-muted outline-none transition" />
+        </div>
+        <div>
+          <label for="subjectTargetInput" class="block text-xs font-medium text-ypt-secondary mb-1.5">Daily Target (minutes, optional)</label>
+          <input id="subjectTargetInput" type="number" min="0" max="720" step="15" placeholder="e.g. 60 or 120 (0 = none)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/[0.09] focus:border-ypt-orange text-sm text-ypt-text placeholder:text-ypt-muted tabular-nums-clean outline-none transition" />
         </div>
         <div>
           <div class="text-xs font-medium text-ypt-secondary mb-2">Theme Color</div>
@@ -1238,99 +1286,87 @@
     </div>
   </aside>
 
-<!-- MONTHLY CALENDAR MODAL (Compact + Tactile Depth) -->
+  <!-- REORGANIZED SPLIT-VIEW MONTHLY CALENDAR MODAL (Left: Compact Grid | Right: Full Insights) -->
   <div id="calendarModal" class="hidden fixed inset-0 z-[130] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="card-surface w-full max-w-lg rounded-2xl overflow-hidden">
-      <!-- Header -->
-      <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-3">
+    <div class="card-surface w-full max-w-4xl rounded-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2">
           <button id="calPrevMonthBtn" type="button" title="Previous month (Left arrow)" class="depth-btn w-8 h-8 rounded-lg bg-[#161b18] hover:bg-white/[0.08] border border-white/[0.08] text-ypt-secondary hover:text-white flex items-center justify-center transition cursor-pointer">‹</button>
-          <h3 id="calMonthTitle" class="font-display text-lg font-bold text-white tracking-tight min-w-[148px] text-center">December 2026</h3>
+          <h3 id="calMonthTitle" class="font-display text-lg font-bold text-white tracking-tight min-w-[152px] text-center">December 2026</h3>
           <button id="calNextMonthBtn" type="button" title="Next month (Right arrow)" class="depth-btn w-8 h-8 rounded-lg bg-[#161b18] hover:bg-white/[0.08] border border-white/[0.08] text-ypt-secondary hover:text-white flex items-center justify-center transition cursor-pointer">›</button>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button id="calJumpTodayBtn" type="button" class="depth-btn px-3 py-1.5 rounded-lg bg-ypt-orange hover:brightness-110 text-[11px] font-bold text-[#0c0e0d] transition cursor-pointer">Today</button>
+        <div class="flex items-center gap-2">
+          <button id="calJumpTodayBtn" type="button" class="depth-btn px-3 py-1.5 rounded-lg hover:brightness-110 text-[11px] font-bold text-[#0c0e0d] transition cursor-pointer" style="background-color: var(--subject-color, #f97316);">Today</button>
           <button id="closeCalendarModalBtn" type="button" class="depth-btn w-8 h-8 rounded-lg bg-[#161b18] hover:bg-white/[0.08] border border-white/[0.08] text-ypt-secondary hover:text-white flex items-center justify-center transition cursor-pointer">✕</button>
         </div>
       </div>
 
-      <!-- Compact Monthly Summary Strip with Emojis -->
-      <div class="px-4 pt-3.5 grid grid-cols-3 gap-2">
-        <div class="rounded-xl depth-well px-3 py-2">
-          <div class="text-[10px] uppercase tracking-wider text-ypt-muted font-semibold flex items-center gap-1"><span>📅</span> Month</div>
-          <div id="calMonthTotal" class="tabular-nums-clean text-sm font-bold text-white mt-0.5">0m</div>
-        </div>
-        <div class="rounded-xl depth-well px-3 py-2">
-          <div class="text-[10px] uppercase tracking-wider text-ypt-muted font-semibold flex items-center gap-1"><span>🏆</span> Best Day</div>
-          <div id="calHighestDay" class="tabular-nums-clean text-sm font-bold text-ypt-orange mt-0.5">—</div>
-        </div>
-        <div class="rounded-xl depth-well px-3 py-2">
-          <div class="text-[10px] uppercase tracking-wider text-ypt-muted font-semibold flex items-center gap-1"><span>🔥</span> Streak</div>
-          <div id="calStreak" class="tabular-nums-clean text-sm font-bold text-emerald-400 mt-0.5">0d</div>
-        </div>
-      </div>
-
-      <!-- Weekday Labels -->
-      <div class="px-4 pt-3 pb-1.5 grid grid-cols-7 gap-1.5 text-center text-[10px] font-semibold tracking-wider text-ypt-muted">
-        <span>SU</span><span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span>
-      </div>
-
-      <!-- Compact Day Grid -->
-      <div id="calMonthGrid" class="px-4 pb-3.5 grid grid-cols-7 gap-1.5"></div>
-
-      <!-- Selected Day Detail + Subject Breakdown -->
-      <div class="px-5 py-3 border-t border-white/[0.08] bg-[#0e1210] space-y-2">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-xs">📌</span>
-            <span id="calSelectedDate" class="text-xs font-semibold text-white truncate">Today</span>
+      <!-- Split Body -->
+      <div class="grid grid-cols-1 md:grid-cols-12 overflow-y-auto">
+        <!-- LEFT SIDE: Compact Calendar Grid -->
+        <div class="md:col-span-6 p-4 sm:p-5 border-b md:border-b-0 md:border-r border-white/[0.08]">
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-semibold tracking-wider text-ypt-muted mb-2">
+            <span>SU</span><span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span>
           </div>
-          <span id="calSelectedMinutes" class="tabular-nums-clean text-xs font-bold text-ypt-orange">0 min</span>
+          <div id="calMonthGrid" class="grid grid-cols-7 gap-1.5"></div>
         </div>
-        <div id="calSelectedSubjects" class="flex flex-wrap gap-1.5 text-[11px] text-ypt-muted">
-          No subjects logged on this day.
+
+        <!-- RIGHT SIDE: Summary, 7-Day Bar Chart, Subject Breakdown & Break Log -->
+        <div class="md:col-span-6 p-4 sm:p-5 bg-[#0e1210] flex flex-col gap-4">
+          <!-- Monthly Summary Tiles -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-xl depth-well px-3 py-2">
+              <div class="text-[9px] uppercase tracking-wider text-ypt-muted font-semibold flex items-center gap-1"><span>📅</span> Month</div>
+              <div id="calMonthTotal" class="tabular-nums-clean text-sm font-bold text-white mt-0.5">0m</div>
+            </div>
+            <div class="rounded-xl depth-well px-3 py-2">
+              <div class="text-[9px] uppercase tracking-wider text-ypt-muted font-semibold flex items-center gap-1"><span>🏆</span> Best Day</div>
+              <div id="calHighestDay" class="tabular-nums-clean text-sm font-bold text-ypt-orange mt-0.5">—</div>
+            </div>
+            <div class="rounded-xl depth-well px-3 py-2">
+              <div class="text-[9px] uppercase tracking-wider text-ypt-muted font-semibold flex items-center gap-1"><span>🔥</span> Streak</div>
+              <div id="calStreak" class="tabular-nums-clean text-sm font-bold text-emerald-400 mt-0.5">0d</div>
+            </div>
+          </div>
+
+          <!-- Compact 7-Day Bar Chart -->
+          <div class="rounded-xl depth-well p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-display font-bold uppercase tracking-wider text-ypt-muted">Last 7 Days</span>
+              <span id="calWeekTotalLabel" class="text-[10px] tabular-nums-clean text-ypt-secondary">0m total</span>
+            </div>
+            <div id="calWeekChart" class="grid grid-cols-7 gap-1.5 items-end h-20 pt-2"></div>
+          </div>
+
+          <!-- Selected Day Subject Breakdown -->
+          <div class="rounded-xl depth-well p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-xs">📌</span>
+                <span id="calSelectedDate" class="text-xs font-semibold text-white truncate">Today</span>
+              </div>
+              <span id="calSelectedMinutes" class="tabular-nums-clean text-xs font-bold" style="color: var(--subject-color, #f97316);">0 min</span>
+            </div>
+            <div id="calSelectedSubjects" class="flex flex-wrap gap-1.5 text-[11px] text-ypt-muted">
+              No subjects logged on this day.
+            </div>
+          </div>
+
+          <!-- Break Reason Log Viewer -->
+          <div class="rounded-xl depth-well p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-display font-bold uppercase tracking-wider text-ypt-muted">☕ Break Log</span>
+              <span id="calBreakTotal" class="text-[10px] tabular-nums-clean text-amber-300">0m</span>
+            </div>
+            <div id="calBreakLogList" class="flex flex-wrap gap-1.5 text-[11px] text-ypt-muted max-h-20 overflow-y-auto">
+              No breaks tagged yet.
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
-      <!-- Monthly Summary Stats -->
-      <div class="px-5 pt-4 grid grid-cols-3 gap-2.5">
-        <div class="rounded-xl depth-well px-3.5 py-2.5">
-          <div class="text-[10px] uppercase tracking-wider text-ypt-muted font-semibold">This Month</div>
-          <div id="calMonthTotal" class="tabular-nums-clean text-base font-bold text-white mt-0.5">0m</div>
-        </div>
-        <div class="rounded-xl depth-well px-3.5 py-2.5">
-          <div class="text-[10px] uppercase tracking-wider text-ypt-muted font-semibold">Highest Day</div>
-          <div id="calHighestDay" class="tabular-nums-clean text-base font-bold text-ypt-orange mt-0.5">—</div>
-        </div>
-        <div class="rounded-xl depth-well px-3.5 py-2.5">
-          <div class="text-[10px] uppercase tracking-wider text-ypt-muted font-semibold">Daily Streak</div>
-          <div id="calStreak" class="tabular-nums-clean text-base font-bold text-emerald-400 mt-0.5">0d</div>
-        </div>
-      </div>
-
-      <div class="px-5 pt-4 pb-2 grid grid-cols-7 gap-2 text-center text-[11px] font-semibold tracking-wider text-ypt-muted">
-        <span>SU</span><span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span>
-      </div>
-
-      <div id="calMonthGrid" class="px-5 pb-4 grid grid-cols-7 gap-2"></div>
-
-      <!-- Selected Day Detail + Subject Breakdown -->
-      <div class="px-6 py-4 border-t border-white/[0.08] bg-[#131715] space-y-2.5">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-2 h-2 rounded-full bg-ypt-orange shrink-0"></span>
-            <span id="calSelectedDate" class="text-sm font-semibold text-white truncate">Today</span>
-          </div>
-          <span id="calSelectedMinutes" class="tabular-nums-clean text-sm font-bold text-white">0 min</span>
-        </div>
-        <div id="calSelectedSubjects" class="flex flex-wrap gap-1.5 text-[11px] text-ypt-muted">
-          No subjects logged on this day.
-        </div>
-      </div>
-    </div>
-  </div>
-
 
   <!-- DAILY GOAL MODAL -->
   <div id="goalModal" class="hidden fixed inset-0 z-[130] bg-black/75 flex items-center justify-center p-4">
@@ -1390,7 +1426,7 @@
               <div><label for="settingUserName" class="block text-[11px] font-medium text-ypt-secondary mb-1">Display Name</label><input id="settingUserName" type="text" maxlength="24" class="w-full px-3 py-1.5 rounded-xl bg-black/35 border border-white/[0.09] text-xs text-ypt-text outline-none" /></div>
               <div><label for="settingBrandName" class="block text-[11px] font-medium text-ypt-secondary mb-1">Header Title</label><input id="settingBrandName" type="text" maxlength="18" class="w-full px-3 py-1.5 rounded-xl bg-black/35 border border-white/[0.09] text-xs text-ypt-text outline-none" /></div>
             </div>
-            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Region</div><div class="text-[10px] text-ypt-muted">Shown beneath your display name</div></div><input id="settingRegion" type="text" maxlength="16" class="w-28 px-3 py-1.5 rounded-xl bg-black/35 border border-white/[0.09] text-xs text-ypt-text text-right outline-none" /></div>
+            <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Region</div><div class="text-[10px] text-ypt-muted">Saved in your profile</div></div><input id="settingRegion" type="text" maxlength="16" class="w-28 px-3 py-1.5 rounded-xl bg-black/35 border border-white/[0.09] text-xs text-ypt-text text-right outline-none" /></div>
             <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Play intro animation on launch</div><div class="text-[10px] text-ypt-muted">Show the animated splash logo when opening</div></div><div class="flex items-center gap-2.5"><button type="button" id="replayIntroBtn" class="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-[10px] font-semibold text-ypt-secondary hover:text-ypt-text transition cursor-pointer">Replay</button><input id="settingShowSplash" type="checkbox" class="ypt-switch" /></div></div>
           </div>
         </div>
@@ -1419,7 +1455,7 @@
             <div class="m3-item px-4 py-3 flex items-center justify-between gap-3"><div><div class="text-xs font-medium text-ypt-text">Pomodoro completion chime</div><div class="text-[10px] text-ypt-muted">Soft harmonic chime when block finishes</div></div><input id="settingCompletionChime" type="checkbox" class="ypt-switch" /></div>
             <div class="m3-item px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs font-medium text-ypt-text">Backup &amp; Reset</div>
-             <div class="flex items-center gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap">
                 <button type="button" id="exportDataBtn" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-semibold text-ypt-text transition cursor-pointer">Export JSON</button>
                 <button type="button" id="importDataBtn" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-semibold text-ypt-text transition cursor-pointer">Import JSON</button>
                 <input type="file" id="importDataInput" accept=".json,application/json" class="hidden" />
@@ -1437,23 +1473,13 @@
     'use strict';
 
     const STORAGE_KEY = 'focusypt_v4_state';
-    const SUBJECT_COLORS = [
-      '#f97316', // Warm Orange
-      '#eab308', // Ochre Gold
-      '#ef4444', // Terracotta Red
-      '#10b981', // Forest Sage
-      '#8b5cf6', // Deep Violet
-      '#ec4899', // Berry Rose
-      '#3b82f6', // Cobalt Blue
-    ];
-
+    const SUBJECT_COLORS = ['#f97316', '#eab308', '#ef4444', '#10b981', '#8b5cf6', '#ec4899', '#3b82f6'];
     const TRACK_NAMES = {
       lofi: 'Lo-Fi Rhodes Chords',
       piano: 'Ambient Piano Drift',
       pad: 'Deep Focus Synth Pad',
       binaural: 'Binaural Alpha Wave',
     };
-
     const BREAK_ICONS = {
       utensils: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3v7"/></svg>',
       droplets: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05zM12.56 6.6A10.97 10.97 0 0014 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 01-11.91 4.97"/></svg>',
@@ -1478,6 +1504,9 @@
     }
     function getCurrentSlotKey() {
       const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(Math.floor(d.getMinutes() / 10) * 10).padStart(2, '0')}`;
+    }
+    function getSlotKeyForDate(d) {
       return `${String(d.getHours()).padStart(2, '0')}:${String(Math.floor(d.getMinutes() / 10) * 10).padStart(2, '0')}`;
     }
     function formatHMS(sec) {
@@ -1542,15 +1571,20 @@
         activeSubjectId: 'subj_maths',
         subjectsTab: 'active',
         todoFilter: 'all',
+        ledgerTab: 'ledger',
         sessionsToday: 0,
         audioVolume: 50,
+        favoriteSounds: [],
+        savedLinks: [],
+        musicHistory: [],
         lastDate: todayKey,
         history: {},
+        subjectHistory: {},
         timeline: {},
         subjects: [
-          { id: 'subj_maths', name: 'Maths', color: '#f97316', secondsToday: 0, archived: false },
-          { id: 'subj_physics', name: 'Physics', color: '#eab308', secondsToday: 0, archived: false },
-          { id: 'subj_chem', name: 'Chemistry', color: '#10b981', secondsToday: 0, archived: false },
+          { id: 'subj_maths', name: 'Maths', color: '#f97316', secondsToday: 0, targetMinutes: 0, archived: false },
+          { id: 'subj_physics', name: 'Physics', color: '#eab308', secondsToday: 0, targetMinutes: 0, archived: false },
+          { id: 'subj_chem', name: 'Chemistry', color: '#10b981', secondsToday: 0, targetMinutes: 0, archived: false },
         ],
         todos: [
           { id: 'todo_1', text: 'Complete Integration practice sheet', subjectId: 'subj_maths', done: false },
@@ -1567,7 +1601,7 @@
       };
     }
 
-function loadState() {
+    function loadState() {
       const defaults = createInitialState();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1578,11 +1612,16 @@ function loadState() {
           ...defaults, ...parsed,
           joinedAt: parsed.joinedAt || todayKey,
           history: (parsed.history && typeof parsed.history === 'object') ? parsed.history : {},
+          subjectHistory: (parsed.subjectHistory && typeof parsed.subjectHistory === 'object') ? parsed.subjectHistory : {},
           timeline: (parsed.timeline && typeof parsed.timeline === 'object') ? parsed.timeline : {},
           subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : defaults.subjects,
           todos: Array.isArray(parsed.todos) ? parsed.todos : defaults.todos,
-          breakTags: Array.isArray(parsed.breakTags) && parsed.breakTags.length ? parsed.breakTags : defaults.breakTags,
+         breakTags: Array.isArray(parsed.breakTags) && parsed.breakTags.length ? parsed.breakTags : defaults.breakTags,
           breakLogs: Array.isArray(parsed.breakLogs) ? parsed.breakLogs : [],
+          breakHistory: (parsed.breakHistory && typeof parsed.breakHistory === 'object') ? parsed.breakHistory : {},
+          favoriteSounds: Array.isArray(parsed.favoriteSounds) ? parsed.favoriteSounds : [],
+          savedLinks: Array.isArray(parsed.savedLinks) ? parsed.savedLinks : [],
+          musicHistory: Array.isArray(parsed.musicHistory) ? parsed.musicHistory : [],
         };
         if (merged.lastDate !== todayKey) {
           if (merged.lastDate) {
@@ -1595,7 +1634,8 @@ function loadState() {
         return merged;
       } catch (e) { return defaults; }
     }
-   function saveState() {
+
+    function saveState() {
       try {
         state.lastDate = getTodayKey();
         state.history[state.lastDate] = Math.floor(getTotalTodaySeconds() / 60);
@@ -1618,14 +1658,27 @@ function loadState() {
     let isEditingBreakTags = false, selectedModalColor = SUBJECT_COLORS[0];
     let resetTodayArmed = false, resetAllArmed = false;
     let miniSwRunning = false, miniSwStartTs = null, miniSwBaseSeconds = 0, miniSwLaps = [];
+    let quickTodoTagFilter = '';
 
     const getCurrentRunElapsed = () => (!isRunning || runStartTs === null) ? 0 : Math.max(0, Math.floor((Date.now() - runStartTs) / 1000));
     const getLiveSessionSeconds = () => baseSessionSeconds + getCurrentRunElapsed();
     const getLiveBreakSeconds = () => (isRunning || breakStartTs === null) ? baseBreakSeconds : baseBreakSeconds + Math.max(0, Math.floor((Date.now() - breakStartTs) / 1000));
     const getLiveMiniSwSeconds = () => (!miniSwRunning || miniSwStartTs === null) ? miniSwBaseSeconds : miniSwBaseSeconds + Math.max(0, Math.floor((Date.now() - miniSwStartTs) / 1000));
 
-function getSlotKeyForDate(d) {
-      return `${String(d.getHours()).padStart(2, '0')}:${String(Math.floor(d.getMinutes() / 10) * 10).padStart(2, '0')}`;
+    function calculateDailyStreak() {
+      const today = new Date();
+      const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const totalTodayMin = Math.floor(getTotalTodaySeconds() / 60);
+      let streak = 0;
+      for (let i = 0; i < 365; i++) {
+        const dt = new Date(todayMidnight);
+        dt.setDate(todayMidnight.getDate() - i);
+        const k = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        const mins = (i === 0) ? totalTodayMin : (state.history[k] || 0);
+        if (mins > 0) streak++;
+        else if (i > 0) break;
+      }
+      return streak;
     }
 
     function addTimelineSeconds(slotKey, subjId, seconds) {
@@ -1648,7 +1701,8 @@ function getSlotKeyForDate(d) {
         addTimelineSeconds(getSlotKeyForDate(d), subjId, (chunkEnd - cursor) / 1000);
         cursor = chunkEnd;
       }
-    }	
+    }
+
     function commitActiveRun(keepRunning = true) {
       const elapsed = getCurrentRunElapsed(), subj = getActiveSubject();
       if (elapsed > 0 && subj) {
@@ -1663,7 +1717,7 @@ function getSlotKeyForDate(d) {
       baseSubjSeconds = s ? (s.secondsToday || 0) : 0;
     }
 
-    // ENHANCED WEB AUDIO STUDY MUSIC
+    // WEB AUDIO STUDY MUSIC
     let audioCtx = null, masterGain = null, compressor = null, currentSound = null, musicInterval = null, activeAudioNodes = [];
     function ensureAudioContext() {
       if (!audioCtx) {
@@ -1686,11 +1740,16 @@ function getSlotKeyForDate(d) {
       if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
       activeAudioNodes.forEach(n => { try { if (n.stop) n.stop(); if (n.disconnect) n.disconnect(); } catch (e) {} });
       activeAudioNodes = []; currentSound = null;
-     const ytMount = document.getElementById('ytPlayerMount');
+      const ytMount = document.getElementById('ytPlayerMount');
       if (ytMount) ytMount.innerHTML = '';
       const ytWrap = document.getElementById('ytPlayerWrap');
       if (ytWrap) ytWrap.classList.add('hidden');
       updateAudioUI();
+	streamPlayer.onerror = null;
+      streamPlayer.onplaying = null;
+      streamPlayer.pause();
+      streamPlayer.removeAttribute('src');
+      streamPlayer.load();
     }
     function playWarmNote(freq, startTime, duration, volume, type = 'sine', cutoff = 1600) {
       if (!audioCtx || !masterGain) return;
@@ -1741,6 +1800,7 @@ function getSlotKeyForDate(d) {
       const v = Math.max(0, Math.min(100, Number(val)));
       state.audioVolume = v;
       if (masterGain && audioCtx) masterGain.gain.setTargetAtTime((v / 100) * 0.95, audioCtx.currentTime, 0.05);
+	if (typeof streamPlayer !== 'undefined') streamPlayer.volume = v / 100;
       const fillBg = `linear-gradient(to right, var(--subject-color, #f97316) ${v}%, rgba(255, 255, 255, 0.14) ${v}%)`;
       ['audioVolumeSlider', 'zenVolumeSlider'].forEach(id => {
         const el = document.getElementById(id);
@@ -1753,6 +1813,118 @@ function getSlotKeyForDate(d) {
         if (el) el.textContent = `${v}%`;
       });
       saveState();
+    }
+	function getYouTubeThumb(url) {
+      const match = String(url || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      return match ? `https://img.youtube.com/vi/${match[1]}/mqdefault.jpg` : null;
+    }
+
+    function makeThumbHtml({ thumbUrl = null, isPlaying = false }) {
+      if (thumbUrl) {
+        return `
+          <div class="relative w-7 h-7 rounded-md overflow-hidden shrink-0 border border-white/10 bg-black">
+            <img src="${thumbUrl}" alt="" class="w-full h-full object-cover" loading="lazy" />
+            ${isPlaying ? `<div class="absolute inset-0 bg-black/45 flex items-center justify-center"><div class="eq-bars" style="transform:scale(0.8);"><span></span><span></span><span></span></div></div>` : ''}
+          </div>`;
+      }
+      return `
+        <div class="w-7 h-7 rounded-md shrink-0 border border-white/10 bg-[#1a201d] flex items-center justify-center" style="${isPlaying ? 'border-color: var(--subject-color, #f97316); color: var(--subject-color, #f97316);' : 'color: #a1a1aa;'}">
+          ${isPlaying
+            ? '<div class="eq-bars" style="transform:scale(0.85);"><span></span><span></span><span></span></div>'
+            : '<svg class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'}
+        </div>`;
+    }
+
+    function renderZenMusicStack() {
+      const stack = document.getElementById('zenMusicStack');
+      if (!stack) return;
+
+      const items = [];
+
+      // 1. Favorite Radio Stations
+      const favIds = Array.isArray(state.favoriteSounds) ? state.favoriteSounds : [];
+      favIds.forEach(id => {
+        const st = RADIO_STATIONS.find(s => s.id === id);
+        if (st) {
+          items.push({
+            kind: 'radio',
+            id: st.id,
+            name: st.name,
+            thumb: null,
+            isPlaying: currentSound === st.id,
+          });
+        }
+      });
+
+      // 2. Saved YouTube / YT Music Links
+      const savedYt = Array.isArray(state.savedLinks) ? state.savedLinks : [];
+      savedYt.forEach((lk, idx) => {
+        const p = parseYouTubeUrl(lk.url);
+        if (!p) return;
+        const isPlaying = currentSound === 'youtube' && document.getElementById('ytUrlInput')?.value.trim() === lk.url;
+        items.push({
+          kind: 'youtube',
+          idx,
+          url: lk.url,
+          name: lk.label,
+          thumb: getYouTubeThumb(lk.url),
+          isPlaying,
+        });
+      });
+
+      let html = '';
+
+      if (items.length === 0) {
+        html += `
+          <div class="m3-item w-full px-3 py-2.5 text-[11px] text-ypt-muted text-center">
+            Star radio stations or save YT links from the main Music menu.
+          </div>`;
+      } else {
+        items.forEach(it => {
+          const borderStyle = it.isPlaying ? 'border-color: var(--subject-color, #f97316);' : '';
+          html += `
+            <button type="button"
+              ${it.kind === 'radio' ? `data-zen-radio="${escapeHtml(it.id)}"` : `data-zen-yt-idx="${it.idx}"`}
+              class="m3-item w-full px-2.5 py-2 text-left flex items-center gap-2.5 cursor-pointer"
+              style="${borderStyle}">
+              ${makeThumbHtml({ thumbUrl: it.thumb, isPlaying: it.isPlaying })}
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-medium text-ypt-text truncate">${escapeHtml(it.name)}</div>
+                <div class="text-[9px] font-semibold uppercase tracking-wider mt-0.5" style="color:${it.isPlaying ? 'var(--subject-color, #f97316)' : '#71717a'};">
+                  ${it.isPlaying ? 'PLAYING' : (it.kind === 'youtube' ? 'YT MUSIC' : 'RADIO')}
+                </div>
+              </div>
+            </button>`;
+        });
+      }
+
+      // Mute / Stop button at bottom (keeps exact m3-item feel)
+      html += `
+        <button type="button" id="zenMuteAudioBtn" class="m3-item w-full px-3.5 py-2 text-left text-xs font-medium text-ypt-secondary flex items-center justify-between cursor-pointer">
+          <span>Mute Audio</span>
+          <span class="text-[10px] text-ypt-muted">${currentSound ? 'STOP' : ''}</span>
+        </button>`;
+
+      stack.innerHTML = html;
+
+      stack.querySelectorAll('[data-zen-radio]').forEach(btn => {
+        btn.addEventListener('click', () => playRadioById(btn.dataset.zenRadio));
+      });
+      stack.querySelectorAll('[data-zen-yt-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lk = state.savedLinks[Number(btn.dataset.zenYtIdx)];
+          if (!lk) return;
+          const p = parseYouTubeUrl(lk.url);
+          if (!p) return;
+          document.getElementById('ytUrlInput').value = lk.url;
+          activeMusicTab = 'history';
+          loadYouTubeStream(p.type, p.id);
+          pushMusicHistory({ id: `yt_${p.id}`, kind: 'youtube', name: lk.label, url: lk.url });
+          renderZenMusicStack();
+        });
+      });
+      const muteBtn = document.getElementById('zenMuteAudioBtn');
+      if (muteBtn) muteBtn.addEventListener('click', () => { stopStudyMusic(); renderZenMusicStack(); });
     }
     function updateAudioUI() {
       document.getElementById('audioIndicatorDot').classList.toggle('hidden', !currentSound);
@@ -1771,7 +1943,7 @@ function getSlotKeyForDate(d) {
         const st = btn.querySelector('.zen-sound-status');
         if (st) { st.textContent = (val !== 'off' && active) ? 'PLAYING' : (val === 'off' ? '' : 'OFF'); st.style.color = (val !== 'off' && active) ? 'var(--subject-color, #f97316)' : ''; }
         btn.style.borderColor = (val !== 'off' && active) ? 'var(--subject-color, #f97316)' : '';
-      });
+      });renderZenMusicStack();
     }
 
     function getActiveSubject() {
@@ -1827,8 +1999,8 @@ function getSlotKeyForDate(d) {
         pendingBreakDuration = currentBreak; baseBreakSeconds = currentBreak; breakStartTs = null;
         openBreakTagModal(currentBreak); return;
       }
-      syncBaseSubjSeconds(); isRunning = true; runStartTs = Date.now(); baseBreakSeconds = 0; breakStartTs = null;
-    showToast(`Started studying "${subj.name}".`);
+      syncBaseSubjSeconds(); isRunning = true; runStartTs = Date.now(); lastTickTs = Date.now(); baseBreakSeconds = 0; breakStartTs = null;
+      showToast(`Started studying "${subj.name}".`);
       renderTimers(); renderSubjects(); renderTimeline();
     }
     function pauseStudySession(logFinish = false) {
@@ -1843,8 +2015,8 @@ function getSlotKeyForDate(d) {
       if (isRunning) {
         commitActiveRun(false);
         if (baseSessionSeconds >= 5) state.sessionsToday = (state.sessionsToday || 0) + 1;
-        baseSessionSeconds = 0; state.activeSubjectId = newId; baseSubjSeconds = target.secondsToday || 0; runStartTs = Date.now();
-       showToast(`Switched to "${target.name}".`);
+        baseSessionSeconds = 0; state.activeSubjectId = newId; baseSubjSeconds = target.secondsToday || 0; runStartTs = Date.now(); lastTickTs = Date.now();
+        showToast(`Switched to "${target.name}".`);
       } else {
         baseSessionSeconds = 0; state.activeSubjectId = newId; baseSubjSeconds = target.secondsToday || 0;
       }
@@ -1856,7 +2028,7 @@ function getSlotKeyForDate(d) {
       baseSessionSeconds = 0; runStartTs = null; saveState(); renderTimers(); renderSubjects(); showToast('Session timer reset.');
     }
 
-let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
+    let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
     function tickLoop() {
       const nowTs = Date.now();
       const prevTs = lastTickTs;
@@ -1867,7 +2039,6 @@ let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
           subj.secondsToday = baseSubjSeconds + getCurrentRunElapsed();
           addTimelineRange(prevTs, nowTs, subj.id);
         }
-
         if (nowTs - lastLedgerRenderTs >= 2000) { lastLedgerRenderTs = nowTs; renderTimeline(); }
         if (state.mode === 'pomodoro' && liveSession >= state.pomodoroMinutes * 60) {
           if (subj) { subj.secondsToday = baseSubjSeconds + Math.max(0, state.pomodoroMinutes * 60 - baseSessionSeconds); baseSubjSeconds = subj.secondsToday; }
@@ -1886,11 +2057,13 @@ let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
 
     function renderAll() {
       applySettingsToDOM(); applySubjectTheme();
-      renderHeaderAndStatus(); renderTimers(); renderSubjects(); renderTodos(); renderTimeline();
-      updateAudioUI(); renderMiniSw();
+      renderHeaderAndStatus(); renderTimers(); renderSubjects(); renderTodos(); renderLedgerView();
+      updateAudioUI(); renderMusicPanels(); renderMiniSw();
     }
     function renderHeaderAndStatus() {
       document.getElementById('todayDateLabel').textContent = `TODAY · ${getTodayKey()}`;
+      const streakChip = document.getElementById('dashStreakChip');
+      if (streakChip) streakChip.textContent = `🔥 ${calculateDailyStreak()}d`;
       const activeSubjs = state.subjects.filter(s => !s.archived);
       document.getElementById('headerTodoBadge').textContent = String(state.todos.filter(t => !t.done).length);
       document.getElementById('statSubjectsCount').textContent = String(activeSubjs.length);
@@ -1916,7 +2089,7 @@ let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
       });
     }
     function renderTimers() {
-      const subj = getActiveSubject(), color = subj ? (subj.color || '#f97316') : '#f97316', rgb = hexToRgb(color);
+      const subj = getActiveSubject();
       const liveSession = getLiveSessionSeconds(), liveBreak = getLiveBreakSeconds();
       const totalTodaySec = getTotalTodaySeconds(), totalTodayMin = Math.floor(totalTodaySec / 60);
       const subjTodaySec = subj ? (isRunning ? baseSubjSeconds + getCurrentRunElapsed() : (subj.secondsToday || 0)) : 0;
@@ -1933,6 +2106,10 @@ let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
         const vEl = document.querySelector(`[data-subj-val="${subj.id}"]`), uEl = document.querySelector(`[data-subj-unit="${subj.id}"]`);
         if (vEl) vEl.textContent = dur.val;
         if (uEl) uEl.textContent = dur.unit;
+        const barEl = document.querySelector(`[data-subj-bar="${subj.id}"]`);
+        if (barEl && subj.targetMinutes > 0) {
+          barEl.style.width = `${Math.min(100, (subjTodaySec / (subj.targetMinutes * 60)) * 100).toFixed(1)}%`;
+        }
       }
 
       let displayText = formatHMS(liveSession);
@@ -1960,7 +2137,6 @@ let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
       document.getElementById('zenPauseLabel').textContent = isRunning ? 'Pause' : (liveSession > 0 ? 'Resume' : 'Start');
       document.getElementById('zenStatusLabel').textContent = isRunning ? 'Focusing' : (liveSession > 0 ? 'Paused' : 'Ready');
 
-      // Flip clock: front when focusing, back (break clock) when on a break
       const flipCard = document.getElementById('clockFlipCard');
       if (flipCard) flipCard.classList.toggle('is-break', !isRunning);
       const focusLabel = document.getElementById('focusFaceLabel');
@@ -1969,42 +2145,43 @@ let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
 
     function renderSubjects() {
       const grid = document.getElementById('subjectsGrid');
-      const activeSubjs = state.subjects.filter(s => !s.archived), archivedSubjs = state.subjects.filter(s => s.archived);
+      const activeSubjs = state.subjects.filter(s => !s.archived);
       document.getElementById('subjectsTotalBadge').textContent = String(activeSubjs.length);
-      document.querySelectorAll('.subj-tab-btn').forEach(btn => {
-        const isTab = btn.dataset.subjTab === state.subjectsTab;
-        btn.className = `subj-tab-btn px-3 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${isTab ? 'bg-ypt-elevated text-ypt-text' : 'text-ypt-muted hover:text-ypt-secondary'}`;
-      });
-      const list = state.subjectsTab === 'active' ? activeSubjs : archivedSubjs;
+
       let html = '';
-      list.forEach(s => {
-        const dur = formatCompactDuration(s.secondsToday || 0);
-        const isStudyingThis = s.id === state.activeSubjectId && isRunning;
+      activeSubjs.forEach(s => {
+        const secs = s.secondsToday || 0;
+        const dur = formatCompactDuration(secs);
+        const isSelected = s.id === state.activeSubjectId;
+        const isStudyingThis = isSelected && isRunning;
         const col = s.color || '#f97316', rgb = hexToRgb(col);
+        const targetMins = Number(s.targetMinutes) || 0;
+        const targetPct = targetMins > 0 ? Math.min(100, (secs / (targetMins * 60)) * 100) : 0;
+
         html += `
-          <div class="subject-card ${isStudyingThis ? 'is-studying' : ''} rounded-xl overflow-hidden flex flex-col justify-between" style="--card-rgb: ${rgb};">
-            <div class="px-3.5 py-3 flex-1 cursor-pointer" data-select-subj="${s.id}">
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${col};"></span>
-                  <span class="font-display text-[13px] font-bold text-ypt-text truncate">${escapeHtml(s.name)}</span>
-                </div>
-                <button type="button" data-edit-subj="${s.id}" title="Edit subject" class="p-1 rounded-md text-ypt-muted hover:text-ypt-text hover:bg-white/10 transition cursor-pointer">
+          <div class="subject-card ${isSelected ? 'is-selected' : ''} ${isStudyingThis ? 'is-studying' : ''} rounded-lg overflow-hidden flex flex-col justify-between" style="--card-rgb: ${rgb};">
+            <div class="px-3 py-2.5 flex-1 cursor-pointer" data-select-subj="${s.id}">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-display text-xs font-bold text-ypt-text truncate">${escapeHtml(s.name)}</span>
+                <button type="button" data-edit-subj="${s.id}" title="Edit subject" class="p-0.5 rounded text-ypt-muted hover:text-ypt-text transition cursor-pointer">
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M4 20h4l10.5-10.5a2.121 2.121 0 10-3-3L5 17v3z"/></svg>
                 </button>
               </div>
-              <div class="flex items-baseline gap-1">
-                <span data-subj-val="${s.id}" class="tabular-nums-clean text-2xl font-bold text-ypt-text leading-none">${escapeHtml(dur.val)}</span>
-                <span data-subj-unit="${s.id}" class="text-[11px] text-ypt-muted">${escapeHtml(dur.unit)}</span>
+              <div class="flex items-baseline justify-between gap-2">
+                <div class="flex items-baseline gap-1">
+                  <span data-subj-val="${s.id}" class="tabular-nums-clean text-xl font-bold text-ypt-text leading-none">${escapeHtml(dur.val)}</span>
+                  <span data-subj-unit="${s.id}" class="text-[10px] text-ypt-muted">${escapeHtml(dur.unit)}</span>
+                </div>
+                ${targetMins > 0 ? `<span class="text-[10px] tabular-nums-clean text-ypt-muted">/ ${formatShortMinutes(targetMins)}</span>` : ''}
               </div>
-              <div class="text-[10px] text-ypt-muted mt-1">logged today</div>
+              ${targetMins > 0
+                ? `<div class="h-1 rounded-full bg-white/[0.06] overflow-hidden mt-2"><div data-subj-bar="${s.id}" class="h-full rounded-full transition-all duration-300" style="width:${targetPct.toFixed(1)}%; background-color:${col};"></div></div>`
+                : ''}
             </div>
-            ${state.subjectsTab === 'active'
-              ? `<button type="button" data-action-subj="${s.id}" class="w-full py-2 text-[11px] font-semibold border-t border-white/[0.06] transition cursor-pointer" style="${isStudyingThis ? `background-color: rgba(${rgb}, 0.14); color: ${col};` : 'background-color: rgba(255,255,255,0.015); color: #a1a1aa;'}">${isStudyingThis ? 'Stop session' : 'Start session'}</button>`
-              : `<button type="button" data-unarchive-subj="${s.id}" class="w-full py-2 text-[11px] font-semibold border-t border-white/[0.06] bg-white/[0.015] text-ypt-secondary hover:text-ypt-text cursor-pointer">Restore subject</button>`}
+            <button type="button" data-action-subj="${s.id}" class="w-full py-1.5 text-[11px] font-semibold border-t border-white/[0.06] transition cursor-pointer" style="${isStudyingThis ? `color: ${col}; background-color: rgba(${rgb}, 0.1);` : 'color: #a1a1aa; background-color: transparent;'}">${isStudyingThis ? 'Stop' : 'Start'}</button>
           </div>`;
       });
-      if (!list.length) html = `<div class="col-span-full text-center text-xs text-ypt-muted py-10">${state.subjectsTab === 'active' ? 'No subjects yet. Click + Add New Subject above.' : 'No archived subjects.'}</div>`;
+      if (!activeSubjs.length) html = `<div class="col-span-full text-center text-xs text-ypt-muted py-10">No subjects yet. Click + above to add one.</div>`;
       grid.innerHTML = html;
 
       const opts = '<option value="">No Tag</option>' + activeSubjs.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
@@ -2021,17 +2198,57 @@ let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
       }
 
       grid.querySelectorAll('[data-edit-subj]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openSubjectModal(b.dataset.editSubj); }));
-      grid.querySelectorAll('[data-select-subj]').forEach(el => el.addEventListener('click', () => { if (state.subjectsTab === 'active') switchActiveSubject(el.dataset.selectSubj); }));
+      grid.querySelectorAll('[data-select-subj]').forEach(el => el.addEventListener('click', () => switchActiveSubject(el.dataset.selectSubj)));
       grid.querySelectorAll('[data-action-subj]').forEach(b => b.addEventListener('click', e => {
         e.stopPropagation();
         const id = b.dataset.actionSubj;
         if (state.activeSubjectId === id && isRunning) pauseStudySession(true);
         else { switchActiveSubject(id); if (!isRunning) startStudySession(false); }
       }));
-      grid.querySelectorAll('[data-unarchive-subj]').forEach(b => b.addEventListener('click', () => {
-        const s = state.subjects.find(x => x.id === b.dataset.unarchiveSubj);
-        if (s) { s.archived = false; saveState(); renderAll(); showToast(`Restored "${s.name}".`); }
-      }));
+    }
+
+    function render7DayChartInto(containerEl, totalLabelEl) {
+      if (!containerEl) return;
+      const today = new Date();
+      const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const todayKey = getTodayKey();
+      const totalTodayMin = Math.floor(getTotalTodaySeconds() / 60);
+      const days = [];
+      let maxMins = 60, weekSum = 0;
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(todayMidnight);
+        d.setDate(todayMidnight.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const mins = key === todayKey ? totalTodayMin : (state.history[key] || 0);
+        if (mins > maxMins) maxMins = mins;
+        weekSum += mins;
+        days.push({ label: d.toLocaleDateString('en', { weekday: 'short' }).slice(0, 2), mins, isToday: key === todayKey });
+      }
+      if (totalLabelEl) totalLabelEl.textContent = `${weekSum > 0 ? formatShortMinutes(weekSum) : '0m'} total`;
+      containerEl.innerHTML = days.map(d => {
+        const pct = d.mins > 0 ? Math.max(8, Math.round((d.mins / maxMins) * 100)) : 4;
+        return `
+          <div class="flex flex-col items-center gap-1 h-full justify-end">
+            <span class="text-[9px] tabular-nums-clean ${d.mins > 0 ? 'text-ypt-secondary' : 'text-transparent'}">${d.mins > 0 ? formatShortMinutes(d.mins) : '0'}</span>
+            <div class="w-full rounded-t-md transition-all duration-300" style="height:${pct}%; background:${d.mins > 0 ? (d.isToday ? 'var(--subject-color, #f97316)' : 'rgba(var(--subject-rgb), 0.45)') : 'rgba(255,255,255,0.06)'};"></div>
+            <span class="text-[10px] font-semibold ${d.isToday ? 'text-ypt-text' : 'text-ypt-muted'}">${d.label}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function renderLedgerView() {
+      const isWeek = state.ledgerTab === 'week';
+      document.querySelectorAll('.ledger-tab-btn').forEach(btn => {
+        const active = btn.dataset.ledgerTab === (state.ledgerTab || 'ledger');
+        btn.style.backgroundColor = active ? 'var(--subject-color, #f97316)' : 'transparent';
+        btn.style.color = active ? '#0c0e0d' : '#a1a1aa';
+      });
+      document.getElementById('ledgerViewWrap').classList.toggle('hidden', isWeek);
+      document.getElementById('weekViewWrap').classList.toggle('hidden', !isWeek);
+      document.getElementById('ledgerSubLabel').textContent = isWeek ? 'Last 7 days' : '10-minute blocks';
+      if (isWeek) render7DayChartInto(document.getElementById('dashWeekChart'), null);
+      else renderTimeline();
     }
 
     function renderTimeline() {
@@ -2045,7 +2262,7 @@ let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
         const hh = String(h).padStart(2, '0');
         html += `<div class="text-right pr-1.5 text-[10px] tabular-nums-clean text-ypt-muted">${hh}:00</div>`;
         for (let m = 0; m < 60; m += 10) {
-         const key = `${hh}:${String(m).padStart(2, '0')}`;
+          const key = `${hh}:${String(m).padStart(2, '0')}`;
           const entry = state.timeline[key];
           const sId = (entry && typeof entry === 'object') ? entry.subjectId : entry;
           const secs = (entry && typeof entry === 'object') ? (entry.seconds || 0) : (entry ? 600 : 0);
@@ -2065,21 +2282,24 @@ let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
       document.getElementById('quickPendingCount').textContent = `${pending.length} pending`;
       document.getElementById('headerTodoBadge').textContent = String(pending.length);
       document.getElementById('drawerTodoStats').textContent = `${pending.length} pending · ${done.length} completed`;
+      document.getElementById('clearQuickFilterBtn').classList.toggle('hidden', !quickTodoTagFilter);
 
       const row = (t) => {
         const subj = state.subjects.find(s => s.id === t.subjectId), col = subj ? (subj.color || '#f97316') : null;
-        return `<li class="m3-item flex items-center justify-between gap-2.5 px-3.5 py-2.5">
+        const isMatch = subj && subj.id === state.activeSubjectId && !t.done;
+        return `<li class="m3-item ${isMatch ? 'is-subj-match' : ''} flex items-center justify-between gap-2.5 px-3.5 py-2.5">
           <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
             <input type="checkbox" data-toggle-todo="${escapeHtml(t.id)}" class="custom-check" ${t.done ? 'checked' : ''} />
             <span class="text-xs sm:text-sm truncate ${t.done ? 'line-through text-ypt-muted' : 'text-ypt-text'}">${escapeHtml(t.text)}</span>
           </label>
           <div class="flex items-center gap-2 shrink-0">
-            ${subj ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold" style="background-color: rgba(${hexToRgb(col)}, 0.16); border: 1px solid rgba(${hexToRgb(col)}, 0.35); color: ${col};">${escapeHtml(subj.name)}</span>` : ''}
+            ${subj ? `<button type="button" data-filter-tag="${escapeHtml(subj.id)}" title="Filter by ${escapeHtml(subj.name)}" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer hover:brightness-125 transition" style="background-color: rgba(${hexToRgb(col)}, 0.16); border: 1px solid rgba(${hexToRgb(col)}, 0.35); color: ${col};">${escapeHtml(subj.name)}</button>` : ''}
             <button type="button" data-del-todo="${escapeHtml(t.id)}" class="text-ypt-muted hover:text-ypt-text text-xs px-1 cursor-pointer">✕</button>
           </div>
         </li>`;
       };
-      const qItems = state.todos.slice(0, 5);
+      const qSource = quickTodoTagFilter ? state.todos.filter(t => t.subjectId === quickTodoTagFilter) : state.todos;
+      const qItems = qSource.slice(0, 6);
       qList.innerHTML = qItems.map(row).join(''); qEmpty.classList.toggle('hidden', qItems.length > 0);
       document.querySelectorAll('.todo-filter-btn').forEach(btn => {
         const active = btn.dataset.todoFilter === state.todoFilter;
@@ -2094,6 +2314,10 @@ let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
         }));
         ul.querySelectorAll('[data-del-todo]').forEach(b => b.addEventListener('click', () => {
           state.todos = state.todos.filter(x => x.id !== b.dataset.delTodo); saveState(); renderTodos();
+        }));
+        ul.querySelectorAll('[data-filter-tag]').forEach(b => b.addEventListener('click', () => {
+          quickTodoTagFilter = quickTodoTagFilter === b.dataset.filterTag ? '' : b.dataset.filterTag;
+          renderTodos();
         }));
       });
     }
@@ -2119,8 +2343,14 @@ let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
       grid.querySelectorAll('[data-pick-break]').forEach(b => b.addEventListener('click', () => {
         const tag = state.breakTags.find(x => x.id === b.dataset.pickBreak);
         if (tag) {
-          state.breakLogs.unshift({ label: tag.label, icon: tag.icon, durationSec: pendingBreakDuration, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-          state.breakLogs = state.breakLogs.slice(0, 30); saveState();
+         const todayKey = getTodayKey();
+          if (!state.breakHistory || typeof state.breakHistory !== 'object') state.breakHistory = {};
+          if (!Array.isArray(state.breakHistory[todayKey])) state.breakHistory[todayKey] = [];
+          const entry = { label: tag.label, icon: tag.icon, durationSec: pendingBreakDuration, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+          state.breakLogs.unshift(entry);
+          state.breakLogs = state.breakLogs.slice(0, 30);
+          state.breakHistory[todayKey].unshift(entry);
+          saveState();
         }
         closeBreakTagModal(); startStudySession(true);
       }));
@@ -2130,13 +2360,13 @@ let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
     }
 
     function openSubjectModal(id) {
-      const m = document.getElementById('subjectModal'), ti = document.getElementById('subjectModalTitle'), inp = document.getElementById('editSubjectId'), ni = document.getElementById('subjectNameInput'), db = document.getElementById('deleteSubjectBtn');
+      const m = document.getElementById('subjectModal'), ti = document.getElementById('subjectModalTitle'), inp = document.getElementById('editSubjectId'), ni = document.getElementById('subjectNameInput'), tiMin = document.getElementById('subjectTargetInput'), db = document.getElementById('deleteSubjectBtn');
       if (id) {
         const s = state.subjects.find(x => x.id === id); if (!s) return;
-        ti.textContent = 'Edit Subject'; inp.value = s.id; ni.value = s.name; selectedModalColor = s.color || SUBJECT_COLORS[0];
+        ti.textContent = 'Edit Subject'; inp.value = s.id; ni.value = s.name; tiMin.value = s.targetMinutes || ''; selectedModalColor = s.color || SUBJECT_COLORS[0];
         db.classList.remove('hidden');
       } else {
-        ti.textContent = 'Add New Subject'; inp.value = ''; ni.value = ''; selectedModalColor = SUBJECT_COLORS[state.subjects.length % SUBJECT_COLORS.length];
+        ti.textContent = 'Add New Subject'; inp.value = ''; ni.value = ''; tiMin.value = ''; selectedModalColor = SUBJECT_COLORS[state.subjects.length % SUBJECT_COLORS.length];
         db.classList.add('hidden');
       }
       renderColorSwatches(); m.classList.remove('hidden'); setTimeout(() => ni.focus(), 40);
@@ -2147,12 +2377,12 @@ let lastSavedSecMark = 0, lastTickTs = Date.now(), lastLedgerRenderTs = 0;
       w.querySelectorAll('[data-swatch]').forEach(b => b.addEventListener('click', () => { selectedModalColor = b.dataset.swatch; renderColorSwatches(); }));
     }
 
-    // MONTHLY CALENDAR MODAL
+    // SPLIT-VIEW MONTHLY CALENDAR MODAL
     let calViewYear = new Date().getFullYear();
     let calViewMonth = new Date().getMonth();
     let calSelectedKey = getTodayKey();
 
-function updateCalSelectedBar(dateKey, mins) {
+    function updateCalSelectedBar(dateKey, mins) {
       calSelectedKey = dateKey;
       const [y, m, d] = dateKey.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
@@ -2176,12 +2406,45 @@ function updateCalSelectedBar(dateKey, mins) {
             name, mins: info.mins || 0, color: info.color || '#f97316',
           })).filter(e => e.mins > 0);
         }
+        subjWrap.className = 'flex flex-col gap-1.5 text-[11px]';
         subjWrap.innerHTML = entries.length
-          ? entries.map(e => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-ypt-text tabular-nums-clean"><span class="w-2 h-2 rounded-full" style="background-color:${escapeHtml(e.color)};"></span>${escapeHtml(e.name)} <strong class="text-white">${formatShortMinutes(e.mins)}</strong></span>`).join('')
-          : '<span class="text-ypt-muted">No subject breakdown logged for this day.</span>';
+          ? entries.map(e => `
+              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#131715] border border-white/[0.06]" style="border-left: 2.5px solid ${escapeHtml(e.color)};">
+                <span class="font-medium text-ypt-text truncate">${escapeHtml(e.name)}</span>
+                <span class="tabular-nums-clean font-bold text-white">${formatShortMinutes(e.mins)}</span>
+              </div>`).join('')
+          : '<span class="text-ypt-muted">No subjects logged on this day.</span>';
       }
 
-     document.querySelectorAll('#calMonthGrid [data-cal-date]').forEach(el => {
+      // Break log viewer (works for today & past dates)
+      const breakList = document.getElementById('calBreakLogList');
+      const breakTotalEl = document.getElementById('calBreakTotal');
+      if (breakList && breakTotalEl) {
+        const dayBreaks = (state.breakHistory && Array.isArray(state.breakHistory[dateKey]))
+          ? state.breakHistory[dateKey]
+          : (isToday ? state.breakLogs : []);
+        if (dayBreaks.length) {
+          const totals = {};
+          let sumSec = 0;
+          dayBreaks.forEach(b => {
+            totals[b.label] = (totals[b.label] || 0) + (b.durationSec || 0);
+            sumSec += (b.durationSec || 0);
+          });
+          breakTotalEl.textContent = formatShortMinutes(Math.max(1, Math.round(sumSec / 60)));
+          breakList.className = 'flex flex-col gap-1.5 text-[11px] max-h-24 overflow-y-auto';
+          breakList.innerHTML = Object.entries(totals).map(([lbl, sec]) => `
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#131715] border border-white/[0.06]" style="border-left: 2.5px solid #f59e0b;">
+              <span class="font-medium text-ypt-text">${escapeHtml(lbl)}</span>
+              <span class="tabular-nums-clean font-bold text-amber-300">${sec < 60 ? `${sec}s` : `${Math.round(sec / 60)}m`}</span>
+            </div>`).join('');
+        } else {
+          breakTotalEl.textContent = '0m';
+          breakList.className = 'text-[11px] text-ypt-muted';
+          breakList.innerHTML = 'No breaks tagged on this day.';
+        }
+      }
+
+      document.querySelectorAll('#calMonthGrid [data-cal-date]').forEach(el => {
         el.classList.toggle('is-selected', el.dataset.calDate === dateKey);
       });
     }
@@ -2196,18 +2459,7 @@ function updateCalSelectedBar(dateKey, mins) {
 
       const monthDate = new Date(calViewYear, calViewMonth, 1);
       titleEl.textContent = monthDate.toLocaleDateString('en', { month: 'long', year: 'numeric' });
-
-      // Calculate daily streak
-      let streak = 0;
-      for (let i = 0; i < 365; i++) {
-        const dt = new Date(todayMidnight);
-        dt.setDate(todayMidnight.getDate() - i);
-        const k = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-        const mins = (i === 0) ? totalTodayMin : (state.history[k] || 0);
-        if (mins > 0) streak++;
-        else if (i > 0) break;
-      }
-      document.getElementById('calStreak').textContent = `${streak}d`;
+      document.getElementById('calStreak').textContent = `${calculateDailyStreak()}d`;
 
       const firstDayOfWeek = monthDate.getDay();
       const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
@@ -2227,17 +2479,17 @@ function updateCalSelectedBar(dateKey, mins) {
         if (mins > bestMins) { bestMins = mins; bestDay = day; }
 
         const heatStyle = !isToday && mins > 0
-          ? `background: linear-gradient(180deg, rgba(249,115,22,${mins >= 180 ? 0.34 : mins >= 60 ? 0.22 : 0.14}) 0%, rgba(16,20,18,0.95) 100%); border-color: rgba(249,115,22,0.38);`
+          ? `background: linear-gradient(180deg, rgba(var(--subject-rgb),${mins >= 180 ? 0.34 : mins >= 60 ? 0.22 : 0.14}) 0%, rgba(16,20,18,0.95) 100%); border-color: rgba(var(--subject-rgb),0.38);`
           : '';
 
         html += `
           <button type="button" data-cal-date="${key}" data-cal-mins="${mins}"
-            class="cal-day-cell ${isToday ? 'is-today' : ''} ${key === calSelectedKey ? 'is-selected' : ''} h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center leading-tight cursor-pointer ${isFuture ? 'opacity-35' : ''}"
+            class="cal-day-cell ${isToday ? 'is-today' : ''} ${key === calSelectedKey ? 'is-selected' : ''} h-11 rounded-xl flex flex-col items-center justify-center leading-tight cursor-pointer ${isFuture ? 'opacity-35' : ''}"
             style="${heatStyle}">
-            <span class="tabular-nums-clean text-xs font-bold ${isToday ? 'text-ypt-orange' : (isFuture ? 'text-ypt-muted' : 'text-white')}">${day}</span>
+            <span class="tabular-nums-clean text-xs font-bold ${isToday ? 'text-white' : (isFuture ? 'text-ypt-muted' : 'text-white')}">${day}</span>
             ${mins > 0
-              ? `<span class="tabular-nums-clean text-[9px] font-semibold text-ypt-orange mt-0.5">${formatShortMinutes(mins)}</span>`
-              : (isToday ? '<span class="w-1 h-1 rounded-full bg-ypt-orange mt-1"></span>' : '')}
+              ? `<span class="tabular-nums-clean text-[9px] font-semibold mt-0.5" style="color: var(--subject-color, #f97316);">${formatShortMinutes(mins)}</span>`
+              : (isToday ? '<span class="w-1 h-1 rounded-full mt-1" style="background-color: var(--subject-color, #f97316);"></span>' : '')}
           </button>`;
       }
 
@@ -2249,6 +2501,7 @@ function updateCalSelectedBar(dateKey, mins) {
         btn.addEventListener('click', () => updateCalSelectedBar(btn.dataset.calDate, Number(btn.dataset.calMins)));
       });
 
+      render7DayChartInto(document.getElementById('calWeekChart'), document.getElementById('calWeekTotalLabel'));
       updateCalSelectedBar(calSelectedKey, selectedMins);
     }
 
@@ -2269,7 +2522,7 @@ function updateCalSelectedBar(dateKey, mins) {
     const closeZenFocus = () => document.getElementById('zenOverlay').classList.remove('is-open');
 
     // SETTINGS MODAL
-   function openSettingsModal() {
+    function openSettingsModal() {
       document.getElementById('settingUserName').value = state.userName || 'Student';
       document.getElementById('settingBrandName').value = state.brandName || 'YPT Web';
       document.getElementById('settingRegion').value = state.region || 'GLOBAL';
@@ -2312,7 +2565,7 @@ function updateCalSelectedBar(dateKey, mins) {
         if (e.pointerType === 'touch') return;
         tx = e.clientX; ty = e.clientY;
         if (!vis) { cx = tx; cy = ty; vis = true; c.classList.add('is-visible'); }
-        c.classList.toggle('is-hovering', Boolean(e.target.closest('button, a, input, select, label, [role="button"], .subject-card')));
+        c.classList.toggle('is-hovering', Boolean(e.target.closest('button, a, input, select, label, [role="button"], .subject-card, .cal-day-cell')));
       }, { passive: true });
       window.addEventListener('pointerdown', () => c.classList.add('is-pressed'));
       window.addEventListener('pointerup', () => c.classList.remove('is-pressed'));
@@ -2347,8 +2600,188 @@ function updateCalSelectedBar(dateKey, mins) {
         requestAnimationFrame(draw);
       })();
     }
-// YOUTUBE / YT MUSIC STREAM EMBED (Direct iframe)
-    let ytPlayer = null;
+	const streamPlayer = new Audio();
+streamPlayer.crossOrigin = 'anonymous';
+streamPlayer.volume = (state.audioVolume || 50) / 100;
+
+function playRadioStream(url, label) {
+  stopStudyMusic();
+  streamPlayer.src = url;
+  streamPlayer.volume = (state.audioVolume || 50) / 100;
+  streamPlayer.play().catch(() => showToast('Stream blocked or unavailable.'));
+  currentSound = 'radio';
+  TRACK_NAMES.radio = label;
+  updateAudioUI();
+}
+	// REAL AD-FREE INTERNET RADIO STATIONS
+    const RADIO_STATIONS = [
+      { id: 'rad_groove', name: 'Groove Salad', desc: 'SomaFM · Ambient & chillout beats', url: 'https://ice2.somafm.com/groovesalad-64-aac' },
+      { id: 'rad_drone', name: 'Drone Zone', desc: 'SomaFM · Deep space focus ambience', url: 'https://ice2.somafm.com/dronezone-64-aac' },
+      { id: 'rad_lush', name: 'Lush', desc: 'SomaFM · Mellow downtempo & vocals', url: 'https://ice2.somafm.com/lush-64-aac' },
+      { id: 'rad_vapor', name: 'Vaporwaves', desc: 'SomaFM · Late-night chill synth', url: 'https://ice2.somafm.com/vaporwaves-64-aac' },
+      { id: 'rad_piano', name: 'Whisperings Piano', desc: 'Soft solo piano radio', url: 'https://pianosolo.streamguys1.com/live' },
+    ];
+
+    let isRadioLoading = false;
+    let activeMusicTab = 'stations';
+
+    function pushMusicHistory(item) {
+      if (!item || !item.id) return;
+      state.musicHistory = (state.musicHistory || []).filter(h => h.id !== item.id);
+      state.musicHistory.unshift({ ...item, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      state.musicHistory = state.musicHistory.slice(0, 15);
+      saveState();
+      renderMusicPanels();
+    }
+
+    function toggleFavoriteStation(stationId) {
+      if (!Array.isArray(state.favoriteSounds)) state.favoriteSounds = [];
+      const idx = state.favoriteSounds.indexOf(stationId);
+      if (idx >= 0) state.favoriteSounds.splice(idx, 1);
+      else state.favoriteSounds.push(stationId);
+      saveState();
+      renderMusicPanels();
+    }
+
+    function playRadioById(stationId) {
+      const st = RADIO_STATIONS.find(s => s.id === stationId);
+      if (!st) return;
+      if (currentSound === stationId) { stopStudyMusic(); return; }
+      stopStudyMusic();
+      isRadioLoading = true;
+      currentSound = stationId;
+      TRACK_NAMES[stationId] = `${st.name} (Connecting…)`;
+
+      // Force a fresh stream connection instead of resuming a stale buffer
+      streamPlayer.src = st.url;
+      streamPlayer.load();
+      streamPlayer.volume = (state.audioVolume || 50) / 100;
+
+      streamPlayer.onplaying = () => {
+        isRadioLoading = false;
+        TRACK_NAMES[stationId] = st.name;
+        updateAudioUI();
+        renderMusicPanels();
+      };
+      streamPlayer.onerror = () => {
+        if (!streamPlayer.getAttribute('src')) return;
+        isRadioLoading = false;
+        stopStudyMusic();
+        showToast('Stream failed to load — try another station.');
+      };
+
+      streamPlayer.play().catch(err => {
+        if (err && err.name === 'AbortError') return;
+        console.warn('Radio error:', err);
+        isRadioLoading = false;
+        showToast('Stream unavailable — try another station.');
+      });
+
+      pushMusicHistory({ id: st.id, kind: 'radio', name: st.name, url: st.url });
+      updateAudioUI();
+      renderMusicPanels();
+    }
+
+    function renderMusicPanels() {
+      document.querySelectorAll('.music-tab-btn').forEach(btn => {
+        const active = btn.dataset.musicTab === activeMusicTab;
+        btn.style.backgroundColor = active ? 'var(--subject-color, #f97316)' : 'transparent';
+        btn.style.color = active ? '#0c0e0d' : '#a1a1aa';
+      });
+      const stPane = document.getElementById('musicTabStations');
+      const svPane = document.getElementById('musicTabSaved');
+      const hiPane = document.getElementById('musicTabHistory');
+      if (stPane) stPane.classList.toggle('hidden', activeMusicTab !== 'stations');
+      if (svPane) svPane.classList.toggle('hidden', activeMusicTab !== 'saved');
+      if (hiPane) hiPane.classList.toggle('hidden', activeMusicTab !== 'history');
+
+      if (stPane) {
+        stPane.innerHTML = RADIO_STATIONS.map(st => {
+          const isPlaying = currentSound === st.id;
+          const isFav = (state.favoriteSounds || []).includes(st.id);
+          return `
+            <div class="m3-item w-full px-3 py-2 flex items-center justify-between gap-2" style="${isPlaying ? 'border-color: var(--subject-color, #f97316);' : ''}">
+              <button type="button" data-play-radio="${st.id}" class="flex-1 min-w-0 text-left cursor-pointer">
+                <div class="text-xs font-medium text-ypt-text truncate">${escapeHtml(st.name)}</div>
+                <div class="text-[10px] text-ypt-muted truncate">${escapeHtml(st.desc)}</div>
+              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-fav-radio="${st.id}" title="Favorite" class="text-xs px-1 cursor-pointer transition ${isFav ? 'text-amber-400' : 'text-ypt-muted hover:text-white'}">${isFav ? '★' : '☆'}</button>
+               <span class="text-[9px] font-bold uppercase tabular-nums-clean" style="color:${isPlaying ? 'var(--subject-color, #f97316)' : '#71717a'};">${isPlaying ? (isRadioLoading ? 'LOADING' : 'ON') : 'PLAY'}</span>
+              </div>
+            </div>`;
+        }).join('');
+        stPane.querySelectorAll('[data-play-radio]').forEach(b => b.addEventListener('click', () => playRadioById(b.dataset.playRadio)));
+        stPane.querySelectorAll('[data-fav-radio]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); toggleFavoriteStation(b.dataset.favRadio); }));
+      }
+
+      const savedList = document.getElementById('savedMusicList');
+      const savedEmpty = document.getElementById('savedMusicEmpty');
+      if (savedList && savedEmpty) {
+        const favCards = (state.favoriteSounds || []).map(id => RADIO_STATIONS.find(s => s.id === id)).filter(Boolean);
+        const ytLinks = state.savedLinks || [];
+        let html = '';
+        favCards.forEach(st => {
+          html += `
+            <div class="m3-item w-full px-3 py-2 flex items-center justify-between gap-2">
+              <button type="button" data-play-radio="${st.id}" class="flex-1 min-w-0 text-left cursor-pointer">
+                <div class="text-xs font-medium text-ypt-text truncate">★ ${escapeHtml(st.name)}</div>
+                <div class="text-[10px] text-ypt-muted truncate">Favorite radio</div>
+              </button>
+              <button type="button" data-fav-radio="${st.id}" class="text-[10px] text-ypt-muted hover:text-red-400 px-1 cursor-pointer">✕</button>
+            </div>`;
+        });
+        ytLinks.forEach((lk, idx) => {
+          html += `
+            <div class="m3-item w-full px-3 py-2 flex items-center justify-between gap-2">
+              <button type="button" data-play-saved-yt="${idx}" class="flex-1 min-w-0 text-left cursor-pointer">
+                <div class="text-xs font-medium text-ypt-text truncate">${escapeHtml(lk.label)}</div>
+                <div class="text-[10px] text-ypt-muted truncate">${escapeHtml(lk.url)}</div>
+              </button>
+              <button type="button" data-del-saved-yt="${idx}" class="text-[10px] text-ypt-muted hover:text-red-400 px-1 cursor-pointer">✕</button>
+            </div>`;
+        });
+        savedList.innerHTML = html;
+        savedEmpty.classList.toggle('hidden', favCards.length + ytLinks.length > 0);
+        savedList.querySelectorAll('[data-play-radio]').forEach(b => b.addEventListener('click', () => playRadioById(b.dataset.playRadio)));
+        savedList.querySelectorAll('[data-fav-radio]').forEach(b => b.addEventListener('click', () => toggleFavoriteStation(b.dataset.favRadio)));
+        savedList.querySelectorAll('[data-play-saved-yt]').forEach(b => b.addEventListener('click', () => {
+          const lk = state.savedLinks[Number(b.dataset.playSavedYt)];
+          if (!lk) return;
+          const p = parseYouTubeUrl(lk.url);
+          if (p) { document.getElementById('ytUrlInput').value = lk.url; activeMusicTab = 'history'; renderMusicPanels(); loadYouTubeStream(p.type, p.id); }
+        }));
+        savedList.querySelectorAll('[data-del-saved-yt]').forEach(b => b.addEventListener('click', () => {
+          state.savedLinks.splice(Number(b.dataset.delSavedYt), 1);
+          saveState(); renderMusicPanels();
+        }));
+      }
+
+      const histList = document.getElementById('musicHistoryList');
+      const histEmpty = document.getElementById('musicHistoryEmpty');
+      if (histList && histEmpty) {
+        const items = state.musicHistory || [];
+        histList.innerHTML = items.map((h, idx) => `
+          <button type="button" data-play-hist="${idx}" class="m3-item w-full px-3 py-2 text-left flex items-center justify-between gap-2 cursor-pointer">
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-ypt-text truncate">${escapeHtml(h.name)}</div>
+              <div class="text-[10px] text-ypt-muted">${h.kind === 'youtube' ? 'YouTube' : 'Radio'} · ${escapeHtml(h.at || '')}</div>
+            </div>
+            <span class="text-[9px] font-bold text-ypt-muted">PLAY</span>
+          </button>`).join('');
+        histEmpty.classList.toggle('hidden', items.length > 0);
+        histList.querySelectorAll('[data-play-hist]').forEach(b => b.addEventListener('click', () => {
+          const h = state.musicHistory[Number(b.dataset.playHist)];
+          if (!h) return;
+          if (h.kind === 'radio') playRadioById(h.id);
+          else if (h.url) {
+            const p = parseYouTubeUrl(h.url);
+            if (p) { document.getElementById('ytUrlInput').value = h.url; loadYouTubeStream(p.type, p.id); }
+          }
+        }));
+      }renderZenMusicStack();
+    }
+    // YOUTUBE / YT MUSIC STREAM EMBED
     function parseYouTubeUrl(url) {
       const clean = (url || '').trim();
       const listMatch = clean.match(/[?&]list=([a-zA-Z0-9_-]+)/);
@@ -2377,7 +2810,6 @@ function updateCalSelectedBar(dateKey, mins) {
       updateAudioUI();
     }
 
-
     // EVENT BINDINGS
     function bindEvents() {
       document.getElementById('logoReplayBtn').addEventListener('click', playSplashIntro);
@@ -2387,7 +2819,28 @@ function updateCalSelectedBar(dateKey, mins) {
       document.getElementById('zenOpenSettingsPill').addEventListener('click', openSettingsModal);
       document.getElementById('closeSettingsModalBtn').addEventListener('click', closeSettingsModal);
       document.getElementById('settingsModal').addEventListener('click', e => { if (e.target.id === 'settingsModal') closeSettingsModal(); });
-
+document.querySelectorAll('.music-tab-btn').forEach(b => b.addEventListener('click', () => {
+     activeMusicTab = b.dataset.musicTab;
+     renderMusicPanels();
+   }));
+   document.getElementById('clearMusicHistoryBtn').addEventListener('click', () => {
+     state.musicHistory = [];
+     saveState();
+     renderMusicPanels();
+   });
+   document.getElementById('ytSaveBtn').addEventListener('click', () => {
+     const url = document.getElementById('ytUrlInput').value.trim();
+     const parsed = parseYouTubeUrl(url);
+     if (!parsed) { showToast('Paste a valid YouTube link first.'); return; }
+     const label = parsed.type === 'playlist' ? `YT Playlist (${parsed.id.slice(-5)})` : `YT Video (${parsed.id.slice(0, 6)})`;
+     if (!Array.isArray(state.savedLinks)) state.savedLinks = [];
+     state.savedLinks.unshift({ label, url });
+     state.savedLinks = state.savedLinks.slice(0, 20);
+     saveState();
+     activeMusicTab = 'saved';
+     renderMusicPanels();
+     showToast('Link saved to Favorites tab.');
+   });
       document.getElementById('settingUserName').addEventListener('input', e => { state.userName = e.target.value; saveState(); applySettingsToDOM(); });
       document.getElementById('settingBrandName').addEventListener('input', e => { state.brandName = e.target.value; saveState(); applySettingsToDOM(); });
       document.getElementById('settingRegion').addEventListener('input', e => { state.region = e.target.value; saveState(); applySettingsToDOM(); });
@@ -2405,7 +2858,7 @@ function updateCalSelectedBar(dateKey, mins) {
       document.getElementById('settingReduceMotion').addEventListener('change', e => { state.reduceMotion = e.target.checked; saveState(); applySettingsToDOM(); });
       document.getElementById('settingCompletionChime').addEventListener('change', e => { state.completionChime = e.target.checked; saveState(); });
 
-     document.getElementById('exportDataBtn').addEventListener('click', () => {
+      document.getElementById('exportDataBtn').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob), a = document.createElement('a');
         a.href = url; a.download = `ypt-backup-${getTodayKey()}.json`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
@@ -2434,17 +2887,14 @@ function updateCalSelectedBar(dateKey, mins) {
               ...parsed,
               joinedAt: parsed.joinedAt || defaults.joinedAt,
               history: (parsed.history && typeof parsed.history === 'object') ? parsed.history : {},
+              subjectHistory: (parsed.subjectHistory && typeof parsed.subjectHistory === 'object') ? parsed.subjectHistory : {},
               timeline: (parsed.timeline && typeof parsed.timeline === 'object') ? parsed.timeline : {},
               todos: Array.isArray(parsed.todos) ? parsed.todos : [],
               breakTags: Array.isArray(parsed.breakTags) && parsed.breakTags.length ? parsed.breakTags : defaults.breakTags,
               breakLogs: Array.isArray(parsed.breakLogs) ? parsed.breakLogs : [],
             };
-            baseSessionSeconds = 0;
-            runStartTs = null;
-            syncBaseSubjSeconds();
-            saveState();
-            renderAll();
-            closeSettingsModal();
+            baseSessionSeconds = 0; runStartTs = null; syncBaseSubjSeconds();
+            saveState(); renderAll(); closeSettingsModal();
             showToast('Backup imported successfully.');
           } catch (err) {
             showToast('Could not read JSON file.');
@@ -2502,18 +2952,27 @@ function updateCalSelectedBar(dateKey, mins) {
 
       document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => { state.mode = b.dataset.mode; saveState(); renderAll(); }));
       document.querySelectorAll('.pomo-preset').forEach(b => b.addEventListener('click', () => { state.pomodoroMinutes = Number(b.dataset.pomo); baseSessionSeconds = 0; if (isRunning) runStartTs = Date.now(); saveState(); renderAll(); }));
+      document.querySelectorAll('.ledger-tab-btn').forEach(b => b.addEventListener('click', () => { state.ledgerTab = b.dataset.ledgerTab; saveState(); renderLedgerView(); }));
       document.getElementById('startPauseBtn').addEventListener('click', toggleStartPause);
       document.getElementById('resetTimerBtn').addEventListener('click', resetCurrentTimer);
       document.getElementById('finishSessionBtn').addEventListener('click', () => pauseStudySession(true));
-      document.querySelectorAll('.subj-tab-btn').forEach(b => b.addEventListener('click', () => { state.subjectsTab = b.dataset.subjTab; saveState(); renderSubjects(); }));
 
       document.getElementById('closeSubjectModalBtn').addEventListener('click', () => document.getElementById('subjectModal').classList.add('hidden'));
       document.getElementById('subjectForm').addEventListener('submit', e => {
         e.preventDefault();
-        const id = document.getElementById('editSubjectId').value, name = document.getElementById('subjectNameInput').value.trim();
+        const id = document.getElementById('editSubjectId').value;
+        const name = document.getElementById('subjectNameInput').value.trim();
+        const targetMins = Math.max(0, parseInt(document.getElementById('subjectTargetInput').value, 10) || 0);
         if (!name) return;
-        if (id) { const s = state.subjects.find(x => x.id === id); if (s) { s.name = name; s.color = selectedModalColor; } showToast(`Updated "${name}".`); }
-        else { const ns = { id: `subj_${Date.now()}`, name, color: selectedModalColor, secondsToday: 0, archived: false }; state.subjects.push(ns); state.activeSubjectId = ns.id; showToast(`Added "${name}".`); }
+        if (id) {
+          const s = state.subjects.find(x => x.id === id);
+          if (s) { s.name = name; s.color = selectedModalColor; s.targetMinutes = targetMins; }
+          showToast(`Updated "${name}".`);
+        } else {
+          const ns = { id: `subj_${Date.now()}`, name, color: selectedModalColor, secondsToday: 0, targetMinutes: targetMins, archived: false };
+          state.subjects.push(ns); state.activeSubjectId = ns.id;
+          showToast(`Added "${name}".`);
+        }
         document.getElementById('subjectModal').classList.add('hidden'); saveState(); renderAll();
       });
       document.getElementById('deleteSubjectBtn').addEventListener('click', () => {
@@ -2526,7 +2985,7 @@ function updateCalSelectedBar(dateKey, mins) {
       ambBtn.addEventListener('click', e => { e.stopPropagation(); ambPop.classList.toggle('hidden'); });
       document.addEventListener('click', e => { if (!ambPop.contains(e.target) && !ambBtn.contains(e.target)) ambPop.classList.add('hidden'); });
       document.getElementById('stopAudioBtn').addEventListener('click', stopStudyMusic);
-	document.getElementById('ytPlayBtn').addEventListener('click', () => {
+      document.getElementById('ytPlayBtn').addEventListener('click', () => {
         const parsed = parseYouTubeUrl(document.getElementById('ytUrlInput').value);
         if (!parsed) { showToast('Paste a valid YouTube or YT Music link.'); return; }
         loadYouTubeStream(parsed.type, parsed.id);
@@ -2539,6 +2998,8 @@ function updateCalSelectedBar(dateKey, mins) {
       const addTodo = (txt, sId) => { const clean = txt.trim(); if (!clean) return; state.todos.unshift({ id: `todo_${Date.now()}`, text: clean, subjectId: sId || '', done: false }); saveState(); renderTodos(); };
       document.getElementById('quickTodoForm').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('quickTodoInput'); addTodo(i.value, document.getElementById('quickTodoSubject').value); i.value = ''; });
       document.getElementById('drawerTodoForm').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('drawerTodoInput'); addTodo(i.value, document.getElementById('drawerTodoSubject').value); i.value = ''; });
+      document.getElementById('clearQuickFilterBtn').addEventListener('click', () => { quickTodoTagFilter = ''; renderTodos(); });
+
       const openDrawer = () => { document.getElementById('todosDrawerBackdrop').classList.remove('hidden'); document.getElementById('todosDrawer').classList.remove('hidden'); };
       const closeDrawer = () => { document.getElementById('todosDrawerBackdrop').classList.add('hidden'); document.getElementById('todosDrawer').classList.add('hidden'); };
       document.getElementById('openTodosBtn').addEventListener('click', openDrawer);
